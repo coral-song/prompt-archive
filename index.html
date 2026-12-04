@@ -1699,6 +1699,13 @@
       try {
         const pRaw = localStorage.getItem(STORAGE_KEYS.prompts);
         if (pRaw) rawPrompts = JSON.parse(pRaw);
+        if (!Array.isArray(rawPrompts) || rawPrompts.length === 0) {
+          const bRaw = localStorage.getItem('prompt_archive_v3_backup');
+          if (bRaw) {
+            const b = JSON.parse(bRaw);
+            if (b && Array.isArray(b.items) && b.items.length) rawPrompts = b.items;
+          }
+        }
       } catch (e) {}
 
       // 구버전(v2) 단일 저장소 마이그레이션 지원
@@ -1892,8 +1899,11 @@
     }
 
     function savePrompts() {
-      try { localStorage.setItem(STORAGE_KEYS.prompts, JSON.stringify(items)); }
-      catch (e) { showToast('저장 용량이 부족합니다. data.json 백업을 권장합니다.'); }
+      try { localStorage.setItem(STORAGE_KEYS.prompts, JSON.stringify(items)); } catch (e) {}
+      try {
+        // 사고 대비 롤링 백업 (최근 저장본 1개 유지)
+        localStorage.setItem('prompt_archive_v3_backup', JSON.stringify({ savedAt: Date.now(), items }));
+      } catch (e) { showToast('저장 용량이 부족합니다. data.json 백업을 권장합니다.'); }
     }
     function saveTaxonomy() {
       try { localStorage.setItem(STORAGE_KEYS.taxonomy, JSON.stringify({ categories: CATEGORIES.slice(1), tools: TOOLS.slice(1) })); } catch (e) {}
