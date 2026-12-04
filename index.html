@@ -268,6 +268,18 @@
 
       <!-- 사이드바 하단 관리 버튼 -->
       <div class="p-3.5 border-t border-theme bg-surface space-y-2">
+        <details id="ghPanel" class="rounded-xl bg-elevated border border-theme">
+          <summary class="px-3 py-2 text-[11px] font-bold text-sub cursor-pointer select-none">GitHub 이미지 저장</summary>
+          <div class="px-3 pb-3 space-y-2">
+            <input type="password" id="ghTokenInput" placeholder="ghp_... (Contents: Read and write)" class="w-full px-2.5 py-1.5 rounded-lg bg-base border border-theme text-[11px] text-main focus:outline-none focus:border-indigo-500" />
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" onclick="saveGhToken()" class="py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-600 text-white text-[11px] font-bold transition-colors">토큰 저장</button>
+              <button type="button" onclick="clearGhToken()" class="py-1.5 rounded-lg bg-base border border-theme text-sub hover:text-rose-400 text-[11px] font-semibold transition-colors">토큰 삭제</button>
+            </div>
+            <p id="ghStatus" class="text-[10px] text-muted leading-relaxed">토큰을 저장하면 올린 이미지가 저장소 images/ 폴더에 커밋되어 다른 기기에서도 보입니다.</p>
+            <button type="button" onclick="migrateLocalImages()" class="w-full py-1.5 rounded-lg bg-base border border-theme text-[11px] font-semibold text-sub hover:text-indigo-400 transition-colors">로컬 이미지 GitHub로 이전</button>
+          </div>
+        </details>
         <button onclick="openEditorModal()" class="w-full py-2.5 px-3 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-bold shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-1.5 transition">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
           <span>+ 프롬프트 추가</span>
@@ -2658,15 +2670,23 @@
       reader.onload = (e) => {
         const img = new Image();
         img.onload = () => {
-          // 정사각 썸네일/팝업 기준: 긴 변 최대 1080px (권장 원본 1080×1080)
-          const maxSide = 1080;
+          // 화질 우선: 긴 변 최대 1600px, WebP q0.9 (용량 초과 시 자동으로 한 단계씩 낮춤)
+          const maxSide = 1600;
           const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
           const canvas = document.createElement('canvas');
           canvas.width = Math.round(img.width * scale);
           canvas.height = Math.round(img.height * scale);
           canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
 
-          const webpUrl = canvas.toDataURL('image/webp', 0.82);
+          let webpUrl = canvas.toDataURL('image/webp', 0.9);
+          // 1.6MB를 넘으면 화질을 조금씩 낮춰 저장소에 무리 없게 맞춥니다.
+          const maxBytes = 1.6 * 1024 * 1024;
+          const qualities = [0.88, 0.86, 0.84, 0.82];
+          let qi = 0;
+          while ((webpUrl.length * 3) / 4 > maxBytes && qi < qualities.length) {
+            webpUrl = canvas.toDataURL('image/webp', qualities[qi]);
+            qi++;
+          }
           state.uploadedDataUrl = webpUrl;
           document.getElementById('uploadPreviewImg').src = webpUrl;
           const kb = Math.round((webpUrl.length * 3) / 4 / 1024);
@@ -2698,7 +2718,112 @@
       if (file && file.type.startsWith('image/')) compressImageToWebP(file);
     });
 
-    function savePromptForm(e) {
+    // =========================================================
+    // GitHub 이미지 저장 (저장소 images/ 폴더에 커밋 → 모든 기기에서 표시)
+    // =========================================================
+    const GH_REPO = 'coral-song/prompt-archive';
+    const GH_BRANCH = 'main';
+    const GH_TOKEN_KEY = 'prompt_archive_gh_token';
+
+    function ghToken() {
+      try { return (localStorage.getItem(GH_TOKEN_KEY) || '').trim(); } catch (e) { return ''; }
+    }
+
+    function setGhStatus(msg) {
+      const el = document.getElementById('ghStatus');
+      if (el) el.textContent = msg;
+    }
+
+    function slugify(str) {
+      return String(str)
+        .replace(/[가-힣]+/g, m => 'k' + m.length)
+        .replace(/[^a-zA-Z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .toLowerCase()
+        .slice(0, 40) || 'image';
+    }
+
+    async function saveGhToken() {
+      const el = document.getElementById('ghTokenInput');
+      const token = (el.value || '').trim();
+      if (!token) { setGhStatus('토큰을 입력해 주세요.'); return; }
+      setGhStatus('토큰 확인 중...');
+      try {
+        const res = await fetch(`https://api.github.com/repos/${GH_REPO}`, {
+          headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const repo = await res.json();
+        localStorage.setItem(GH_TOKEN_KEY, token);
+        el.value = '';
+        setGhStatus(`연결됨: ${repo.full_name} · 쓰기 권한 ${repo.permissions && repo.permissions.push ? '있음' : '없음(업로드 불가)'}`);
+        showToast('GitHub 토큰을 저장했습니다.');
+      } catch (err) {
+        setGhStatus('토큰 확인 실패: ' + err.message);
+      }
+    }
+
+    function clearGhToken() {
+      localStorage.removeItem(GH_TOKEN_KEY);
+      setGhStatus('토큰을 삭제했습니다. 이미지는 브라우저에만 저장됩니다.');
+      showToast('GitHub 토큰을 삭제했습니다.');
+    }
+
+    async function ghUploadDataUrl(dataUrl, baseName) {
+      const token = ghToken();
+      if (!token) throw new Error('토큰 없음');
+      const base64 = (dataUrl.split(',')[1] || '');
+      if (!base64) throw new Error('이미지 데이터 없음');
+
+      let fileName = `${baseName}-${Date.now().toString(36)}.webp`;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const path = `images/${fileName}`;
+        const res = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/${path}`, {
+          method: 'PUT',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            message: `이미지 추가: ${fileName}`,
+            content: base64,
+            branch: GH_BRANCH
+          })
+        });
+        if (res.ok) return './' + path;
+        if (res.status === 422) {
+          fileName = `${baseName}-${Date.now().toString(36)}${attempt}.webp`;
+          continue;
+        }
+        let detail = '';
+        try { const j = await res.json(); detail = j.message || ''; } catch (e) {}
+        throw new Error(`HTTP ${res.status}${detail ? ' ' + detail : ''}`);
+      }
+      throw new Error('업로드 재시도 실패');
+    }
+
+    async function migrateLocalImages() {
+      if (!ghToken()) { setGhStatus('먼저 토큰을 저장해 주세요.'); return; }
+      const targets = items.filter(i => (i.imageUrl || '').startsWith('data:image'));
+      if (targets.length === 0) { setGhStatus('브라우저에만 있는 이미지가 없습니다.'); return; }
+      let done = 0, failed = 0;
+      for (const it of targets) {
+        try {
+          setGhStatus(`이전 중... ${done + failed + 1}/${targets.length}`);
+          it.imageUrl = await ghUploadDataUrl(it.imageUrl, slugify(it.title || 'image'));
+          done++;
+          saveItems();
+        } catch (err) {
+          failed++;
+        }
+      }
+      setGhStatus(`이전 완료: ${done}개 성공${failed ? `, ${failed}개 실패` : ''}`);
+      showToast(`이미지 ${done}개를 GitHub로 옮겼습니다.`);
+      renderAll();
+    }
+
+    async function savePromptForm(e) {
       e.preventDefault();
       const editId = document.getElementById('editId').value;
       const title = document.getElementById('formTitle').value.trim();
@@ -2715,9 +2840,21 @@
       const isVideo = state.formMediaType === 'video';
       const ytId = isVideo ? extractYoutubeId(document.getElementById('formYoutubeUrl').value) : '';
       const externalUrl = document.getElementById('formImageUrl').value.trim();
-      const finalImg = isVideo
+      let finalImg = isVideo
         ? (ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : ARTWORKS.videoRunway)
         : (externalUrl || state.uploadedDataUrl || ARTWORKS.cyberpunk);
+
+      // 로컬에서 고른 이미지 + 토큰이 있으면 GitHub images/ 폴더에 커밋하고 경로만 저장
+      if (!isVideo && !externalUrl && state.uploadedDataUrl && state.uploadedDataUrl.startsWith('data:') && ghToken()) {
+        try {
+          setGhStatus('GitHub에 업로드 중...');
+          finalImg = await ghUploadDataUrl(state.uploadedDataUrl, slugify(title || 'image'));
+          setGhStatus('GitHub 저장 완료 · 다른 기기에서도 보입니다.');
+        } catch (err) {
+          setGhStatus('업로드 실패: ' + err.message + ' — 이 브라우저에만 저장됩니다.');
+          showToast('GitHub 업로드 실패. 브라우저에만 저장했습니다.');
+        }
+      }
 
 
       if (editId) {
