@@ -164,6 +164,47 @@
     /* 스피너 */
     @keyframes spin { to { transform: rotate(360deg); } }
     .animate-spin-fast { animation: spin 0.75s linear infinite; }
+
+    /* ===== unslop pass 1 · 격자 (간격 4px 배수 / 모서리 2단계 / 최소 11px) ===== */
+    /* 토큰: padding 4·8·12·16·20·24 / gap 4·8·12·16 / radius 6·8·10·12 / type 11·12·13·15·18·22 */
+
+    /* 1) 간격을 4px 배수로 스냅 */
+    .p-1\.5{padding:8px!important}
+    .p-2\.5{padding:12px!important}
+    .p-3\.5{padding:16px!important}
+    .px-1\.5{padding-left:8px!important;padding-right:8px!important}
+    .px-2\.5{padding-left:12px!important;padding-right:12px!important}
+    .px-3\.5{padding-left:16px!important;padding-right:16px!important}
+    .py-0\.5{padding-top:4px!important;padding-bottom:4px!important}
+    .py-1\.5{padding-top:8px!important;padding-bottom:8px!important}
+    .py-2\.5{padding-top:12px!important;padding-bottom:12px!important}
+    .pt-1\.5{padding-top:8px!important}
+    .pb-1\.5{padding-bottom:8px!important}
+    .mt-1\.5{margin-top:8px!important}
+    .mt-2\.5{margin-top:12px!important}
+    .mt-3\.5{margin-top:16px!important}
+    .mb-1\.5{margin-bottom:8px!important}
+    .mb-2\.5{margin-bottom:12px!important}
+    .gap-1\.5{gap:8px!important}
+    .gap-2\.5{gap:12px!important}
+    .space-y-5>*+*{margin-top:16px!important}
+
+
+    .p-0\.5{padding:4px!important}
+    .py-3\.5{padding-top:16px!important;padding-bottom:16px!important}
+    .rounded-md{border-radius:8px!important}
+
+    /* 2) 모서리는 2단계로 (6 / 8 / 10 / 12) */
+    .rounded-xl{border-radius:10px!important}
+    .rounded-2xl{border-radius:12px!important}
+    .rounded-3xl{border-radius:16px!important}
+
+    /* 3) 글자 최소 11px, 미세 크기는 12px로 통일 */
+    .text-\[9px\]{font-size:11px!important;line-height:1.45!important}
+    .text-\[10px\]{font-size:11px!important;line-height:1.45!important}
+    .text-\[10\.5px\]{font-size:11px!important;line-height:1.45!important}
+    .text-\[11px\]{font-size:12px!important;line-height:1.5!important}
+    .text-\[11\.5px\]{font-size:12px!important;line-height:1.5!important}
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-indigo-500/30">
@@ -330,10 +371,10 @@
         </details>
 
         <div class="grid grid-cols-2 gap-1.5">
-          <button onclick="exportJSON()" class="py-1.5 px-2 rounded-lg bg-elevated hover:border-indigo-500/50 border border-theme text-[11px] font-semibold text-sub hover:text-main transition text-center">
+          <button onclick="exportJSON()" style="font-size:11px;white-space:nowrap" class="py-1.5 px-2 rounded-lg bg-elevated hover:border-indigo-500/50 border border-theme font-semibold text-sub hover:text-main transition text-center">
             data.json 내보내기
           </button>
-          <label class="cursor-pointer py-1.5 px-2 rounded-lg bg-elevated hover:border-indigo-500/50 border border-theme text-[11px] font-semibold text-sub hover:text-main transition text-center flex items-center justify-center">
+          <label style="font-size:11px;white-space:nowrap" class="cursor-pointer py-1.5 px-2 rounded-lg bg-elevated hover:border-indigo-500/50 border border-theme font-semibold text-sub hover:text-main transition text-center flex items-center justify-center">
             <span>JSON 불러오기</span>
             <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
           </label>
