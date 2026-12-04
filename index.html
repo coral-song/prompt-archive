@@ -383,7 +383,46 @@
       #promptGrid > article h3 { font-size: 13px !important; }
       #promptGrid > article .p-3\.5 { padding: 10px !important; }
     }
+
   </style>
+<style>
+    /* ===== unslop pass 7 · 디테일 (포커스 링 · 스크롤바 · 빈 상태 · 경계선) ===== */
+    :root, html.dark { --border-color: #2a2f38; --border-strong: #3a414c; }
+    html:not(.dark) { --border-color: #d5cfc2; --border-strong: #bfb8a8; }
+
+    /* 키보드 포커스만 링 표시 */
+    :focus:not(:focus-visible) { outline: none; }
+    a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible,
+    select:focus-visible, [tabindex]:focus-visible, summary:focus-visible {
+      outline: none !important;
+      box-shadow: 0 0 0 2px var(--bg-base), 0 0 0 4px var(--accent) !important;
+    }
+    ::selection { background: var(--acc-tint); color: var(--text-primary); }
+
+    /* 스크롤바 */
+    * { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 8px;
+      border: 3px solid transparent; background-clip: content-box; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); background-clip: content-box; }
+
+    /* 카드·행 경계 대비 */
+    #promptGrid > article, .list-row { border-color: var(--border-color) !important; }
+    #promptGrid > article:hover, .list-row:hover { border-color: var(--acc-border) !important; }
+    #promptGrid > article .card-body { border-top: 1px solid var(--border-color); }
+    html:not(.dark) #promptGrid > article { border-color: #d5cfc2 !important; box-shadow: 0 1px 2px rgba(20,23,27,.04); }
+
+    /* 빈 상태 */
+    [class*="border-dashed"] { border-color: var(--acc-border) !important; background: var(--acc-tint) !important; }
+    [class*="border-dashed"] p:first-child { font-size: 15px; }
+
+    html body :is(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+      outline: 2px solid var(--accent) !important;
+      outline-offset: 2px !important;
+    }
+
+</style>
 </head>
 <body class="min-h-screen antialiased selection:bg-indigo-500/30">
 
