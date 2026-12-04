@@ -269,14 +269,14 @@
       <!-- 사이드바 하단 관리 버튼 -->
       <div class="p-3.5 border-t border-theme bg-surface space-y-2">
         <details id="ghPanel" class="rounded-xl bg-elevated border border-theme">
-          <summary class="px-3 py-2 text-[11px] font-bold text-sub cursor-pointer select-none">GitHub 이미지 저장</summary>
+          <summary onclick="refreshGhStatus()" class="px-3 py-2 text-[11px] font-bold text-sub cursor-pointer select-none">GitHub 이미지 저장</summary>
           <div class="px-3 pb-3 space-y-2">
             <input type="password" id="ghTokenInput" placeholder="ghp_... (Contents: Read and write)" class="w-full px-2.5 py-1.5 rounded-lg bg-base border border-theme text-[11px] text-main focus:outline-none focus:border-indigo-500" />
             <div class="grid grid-cols-2 gap-1.5">
               <button type="button" onclick="saveGhToken()" class="py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-600 text-white text-[11px] font-bold transition-colors">토큰 저장</button>
               <button type="button" onclick="clearGhToken()" class="py-1.5 rounded-lg bg-base border border-theme text-sub hover:text-rose-400 text-[11px] font-semibold transition-colors">토큰 삭제</button>
             </div>
-            <p id="ghStatus" class="text-[10px] text-muted leading-relaxed">토큰을 저장하면 올린 이미지가 저장소 images/ 폴더에 커밋되어 다른 기기에서도 보입니다.</p>
+            <p id="ghStatus" class="text-[10px] text-muted leading-relaxed">토큰을 저장하면 올린 이미지가 저장소 images/ 폴더에 커밋되어 다른 기기에서도 보입니다. 여러 장은 커밋 1회로 묶어 올립니다.</p>
             <button type="button" onclick="migrateLocalImages()" class="w-full py-1.5 rounded-lg bg-base border border-theme text-[11px] font-semibold text-sub hover:text-indigo-400 transition-colors">로컬 이미지 GitHub로 이전</button>
           </div>
         </details>
@@ -2763,63 +2763,155 @@
       }
     }
 
+    function refreshGhStatus() {
+      if (!ghToken()) return;
+      const n = ghRecentCommits().length;
+      setGhStatus(`연결됨 · 최근 1시간 커밋 ${n}회 / 권장 최대 9회. 여러 장은 커밋 1회로 묶어 올립니다.`);
+    }
+
     function clearGhToken() {
       localStorage.removeItem(GH_TOKEN_KEY);
       setGhStatus('토큰을 삭제했습니다. 이미지는 브라우저에만 저장됩니다.');
       showToast('GitHub 토큰을 삭제했습니다.');
     }
 
-    async function ghUploadDataUrl(dataUrl, baseName) {
+    // 이미지 여러 장을 커밋 1회로 올립니다 (빌드 1회 → Pages 빌드 한도·404 위험 최소화)
+    async function ghBatchCommit(files) {
       const token = ghToken();
       if (!token) throw new Error('토큰 없음');
-      const base64 = (dataUrl.split(',')[1] || '');
-      if (!base64) throw new Error('이미지 데이터 없음');
+      if (!files.length) return [];
 
-      let fileName = `${baseName}-${Date.now().toString(36)}.webp`;
-      for (let attempt = 0; attempt < 3; attempt++) {
-        const path = `images/${fileName}`;
-        const res = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/${path}`, {
-          method: 'PUT',
-          headers: {
-            Authorization: `Bearer ${token}`,
-            Accept: 'application/vnd.github+json',
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            message: `이미지 추가: ${fileName}`,
-            content: base64,
-            branch: GH_BRANCH
-          })
+      const api = `https://api.github.com/repos/${GH_REPO}`;
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      };
+
+      // 1) 현재 브랜치 HEAD 확인
+      const refRes = await fetch(`${api}/git/ref/heads/${GH_BRANCH}`, { headers });
+      if (!refRes.ok) throw new Error(`브랜치 조회 실패 (HTTP ${refRes.status})`);
+      const ref = await refRes.json();
+      const headSha = ref.object.sha;
+
+      // 2) 이미지들을 blob으로 업로드 (커밋 없음)
+      const entries = [];
+      const paths = [];
+      for (const f of files) {
+        const base64 = (f.dataUrl.split(',')[1] || '');
+        if (!base64) throw new Error('이미지 데이터 없음');
+        const blobRes = await fetch(`${api}/git/blobs`, {
+          method: 'POST', headers,
+          body: JSON.stringify({ content: base64, encoding: 'base64' })
         });
-        if (res.ok) return './' + path;
-        if (res.status === 422) {
-          fileName = `${baseName}-${Date.now().toString(36)}${attempt}.webp`;
-          continue;
-        }
-        let detail = '';
-        try { const j = await res.json(); detail = j.message || ''; } catch (e) {}
-        throw new Error(`HTTP ${res.status}${detail ? ' ' + detail : ''}`);
+        if (!blobRes.ok) throw new Error(`blob 생성 실패 (HTTP ${blobRes.status})`);
+        const blob = await blobRes.json();
+        const path = `images/${f.fileName}`;
+        entries.push({ path, mode: '100644', type: 'blob', sha: blob.sha });
+        paths.push('./' + path);
       }
-      throw new Error('업로드 재시도 실패');
+
+      // 3) tree → commit → ref 갱신 (한 번에)
+      const treeRes = await fetch(`${api}/git/trees`, {
+        method: 'POST', headers,
+        body: JSON.stringify({ base_tree: headSha, tree: entries })
+      });
+      if (!treeRes.ok) throw new Error(`tree 생성 실패 (HTTP ${treeRes.status})`);
+      const tree = await treeRes.json();
+
+      const commitRes = await fetch(`${api}/git/commits`, {
+        method: 'POST', headers,
+        body: JSON.stringify({
+          message: `이미지 ${files.length}개 추가`,
+          tree: tree.sha,
+          parents: [headSha]
+        })
+      });
+      if (!commitRes.ok) throw new Error(`커밋 생성 실패 (HTTP ${commitRes.status})`);
+      const commit = await commitRes.json();
+
+      const updRes = await fetch(`${api}/git/refs/heads/${GH_BRANCH}`, {
+        method: 'PATCH', headers,
+        body: JSON.stringify({ sha: commit.sha })
+      });
+      if (!updRes.ok) throw new Error(`브랜치 갱신 실패 (HTTP ${updRes.status})`);
+
+      ghLogCommit();
+      return paths;
+    }
+
+    // 시간당 빌드 한도(10회) 보호: 최근 1시간 커밋 횟수를 기록합니다.
+    const GH_COMMIT_LOG = 'prompt_archive_gh_commits';
+    function ghRecentCommits() {
+      try {
+        const now = Date.now();
+        const list = (JSON.parse(localStorage.getItem(GH_COMMIT_LOG) || '[]') || [])
+          .filter(t => now - t < 3600000);
+        localStorage.setItem(GH_COMMIT_LOG, JSON.stringify(list));
+        return list;
+      } catch (e) { return []; }
+    }
+    function ghLogCommit() {
+      const list = ghRecentCommits();
+      list.push(Date.now());
+      try { localStorage.setItem(GH_COMMIT_LOG, JSON.stringify(list)); } catch (e) {}
+    }
+    function ghCanCommit() {
+      return ghRecentCommits().length < 9; // 10회 직전에서 멈춤
+    }
+
+    function makeImageFileName(baseName) {
+      return `${baseName}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}.webp`;
+    }
+
+    async function ghUploadDataUrl(dataUrl, baseName) {
+      const name = makeImageFileName(baseName);
+      const [path] = await ghBatchCommit([{ dataUrl, fileName: name }]);
+      return path;
     }
 
     async function migrateLocalImages() {
       if (!ghToken()) { setGhStatus('먼저 토큰을 저장해 주세요.'); return; }
-      const targets = items.filter(i => (i.imageUrl || '').startsWith('data:image'));
+      // 내장 샘플(SVG)은 저장소에 이미 있으므로 제외합니다.
+      const targets = items.filter(i => (i.imageUrl || '').startsWith('data:image') && !(i.imageUrl || '').startsWith('data:image/svg'));
       if (targets.length === 0) { setGhStatus('브라우저에만 있는 이미지가 없습니다.'); return; }
-      let done = 0, failed = 0;
-      for (const it of targets) {
+
+      const CHUNK_COUNT = 15;             // 한 커밋에 넣을 최대 장수
+      const CHUNK_BYTES = 12 * 1024 * 1024; // 한 커밋에 넣을 최대 용량
+      let done = 0, failed = 0, commitCount = 0, lastError = '';
+
+      for (let i = 0; i < targets.length; i += CHUNK_COUNT) {
+        if (!ghCanCommit()) {
+          lastError = '시간당 커밋 한도에 가까워 중단했습니다. 1시간 뒤 나머지를 이어서 이전하세요.';
+          failed += targets.length - i;
+          break;
+        }
+        const group = targets.slice(i, i + CHUNK_COUNT);
+        const files = [];
+        let bytes = 0;
+        for (const it of group) {
+          const dataUrl = it.imageUrl;
+          const size = Math.round(dataUrl.length * 3 / 4);
+          if (bytes + size > CHUNK_BYTES && files.length) break;
+          bytes += size;
+          files.push({ it, dataUrl, fileName: makeImageFileName(slugify(it.title || 'image')) });
+        }
         try {
-          setGhStatus(`이전 중... ${done + failed + 1}/${targets.length}`);
-          it.imageUrl = await ghUploadDataUrl(it.imageUrl, slugify(it.title || 'image'));
-          done++;
+          setGhStatus(`이전 중... ${done + failed + 1}~${i + files.length}/${targets.length} (커밋 ${commitCount + 1}회)`);
+          const paths = await ghBatchCommit(files);
+          files.forEach((f, idx) => { f.it.imageUrl = paths[idx]; });
           saveItems();
+          done += files.length;
+          commitCount++;
         } catch (err) {
-          failed++;
+          failed += files.length;
+          lastError = err.message;
+          break;
         }
       }
-      setGhStatus(`이전 완료: ${done}개 성공${failed ? `, ${failed}개 실패` : ''}`);
-      showToast(`이미지 ${done}개를 GitHub로 옮겼습니다.`);
+
+      setGhStatus(`이전 완료: ${done}개 성공${failed ? `, ${failed}개 실패 (${lastError})` : ''} · 커밋 ${commitCount}회`);
+      showToast(`이미지 ${done}개를 커밋 ${commitCount}회로 옮겼습니다.`);
       renderAll();
     }
 
@@ -2845,7 +2937,10 @@
         : (externalUrl || state.uploadedDataUrl || ARTWORKS.cyberpunk);
 
       // 로컬에서 고른 이미지 + 토큰이 있으면 GitHub images/ 폴더에 커밋하고 경로만 저장
-      if (!isVideo && !externalUrl && state.uploadedDataUrl && state.uploadedDataUrl.startsWith('data:') && ghToken()) {
+      if (!isVideo && !externalUrl && state.uploadedDataUrl && state.uploadedDataUrl.startsWith('data:') && ghToken() && !ghCanCommit()) {
+        setGhStatus(`최근 1시간 커밋이 ${ghRecentCommits().length}회입니다. GitHub 빌드 한도(10회)를 넘지 않도록 이번 이미지는 브라우저에만 저장했습니다.`);
+        showToast('빌드 한도 보호를 위해 이번 이미지는 브라우저에만 저장했습니다.');
+      } else if (!isVideo && !externalUrl && state.uploadedDataUrl && state.uploadedDataUrl.startsWith('data:') && ghToken()) {
         try {
           setGhStatus('GitHub에 업로드 중...');
           finalImg = await ghUploadDataUrl(state.uploadedDataUrl, slugify(title || 'image'));
