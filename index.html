@@ -342,7 +342,7 @@
 
     /* ===== unslop pass 6 · 레이아웃 (행 목록 + 카드 높이 균일 + 모바일 밀도) ===== */
     /* 카드: 제목 영역 높이 고정 → 모든 카드 높이 동일 */
-    #promptGrid > article { height: 100%; }
+    #promptGrid > article { height: auto; }
     .card-head { min-height: 54px; display: flex; align-items: flex-start; }
     .card-body { display: flex; flex-direction: column; flex: 1 1 auto; }
 
@@ -588,6 +588,11 @@
       background: transparent !important; color: var(--text-secondary) !important; border-color: var(--border-color) !important;
     }
     #studyModalBody[data-mode="edit"] { scroll-padding-bottom: 24px; }
+</style>
+<style>
+    /* 카드 확장 시 같은 줄의 다른 카드가 늘어나지 않도록 */
+    #promptGrid { align-items: start !important; }
+    #promptGrid > article { align-self: start; }
 </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-indigo-500/30">
