@@ -1838,41 +1838,31 @@
           </div>
         </div>
       ` : `
-        <div class="w-full lg:w-[calc(92vh-80px)] lg:max-w-[calc(100%-320px)] lg:shrink-0 bg-[#07090e] border-b lg:border-b-0 lg:border-r border-theme flex flex-col gap-3 p-3 sm:p-4">
+        <div class="w-full lg:w-[calc(92vh-46px)] lg:max-w-[calc(100%-320px)] lg:shrink-0 bg-[#07090e] border-b lg:border-b-0 lg:border-r border-theme flex flex-col gap-1 p-3 sm:p-4">
           <div onclick="openZoomLightbox('${item.id}')" class="group relative aspect-square w-full rounded-xl overflow-hidden flex items-center justify-center bg-[#05070b] cursor-zoom-in ring-1 ring-white/5">
             <img src="${item.imageUrl || ARTWORKS.cyberpunk}" alt="" aria-hidden="true" draggable="false" class="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-45 select-none pointer-events-none" />
             <img src="${item.imageUrl || ARTWORKS.cyberpunk}" alt="${escapeHtml(item.title)}" draggable="false" onload="updateRatioBadge(this)" class="relative w-full h-full object-contain select-none group-hover:scale-[1.02] transition duration-300" />
             <span data-ratio-badge class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md text-[11px] font-mono text-slate-200 border border-white/10">${escapeHtml(item.aspectRatio || '정사각')}</span>
-            <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md text-[11px] font-semibold text-white/90 border border-white/10 opacity-0 group-hover:opacity-100 transition">클릭하여 크게 보기 🔍</span>
           </div>
-          <div class="mt-3.5 flex items-center justify-between gap-2">
-            <button onclick="openZoomLightbox('${item.id}')" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-slate-200 text-xs font-semibold transition">라이트박스 확대 🔍</button>
-            <button onclick="downloadArtwork('${item.id}')" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-slate-200 text-xs font-semibold transition">이미지 다운로드 ↓</button>
-          </div>
+          <p class="mt-1 text-center text-[11px] text-slate-500">이미지를 클릭하면 크게 볼 수 있습니다</p>
         </div>
       `;
 
       // 우측 컬럼: 헤더 + PROMPT(한글 번역 + 복사 나란히) + Negative 아코디언 + 파라미터/태그 + 메모
       const rightColumn = `
-        <div class="w-full lg:flex-1 lg:min-w-0 max-h-[92vh] overflow-y-auto p-5 sm:p-6 flex flex-col gap-5">
+        <div class="w-full lg:flex-1 lg:min-w-0 max-h-[92vh] overflow-y-auto p-5 sm:p-6 pt-0 flex flex-col gap-5">
           <!-- 상단 제목 & 액션 -->
-          <div class="flex items-start justify-between gap-3">
-            <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-1.5 mb-2">
-                <span class="px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-400 text-[11px] font-bold border border-indigo-500/30">${escapeHtml(item.tool)}</span>
-                <span class="px-2 py-0.5 rounded-md bg-elevated text-sub text-[11px] font-semibold border border-theme">${escapeHtml(item.category)}</span>
+          <div class="sticky top-0 z-20 -mx-5 sm:-mx-6 px-5 sm:px-6 pt-5 pb-3 bg-surface/95 backdrop-blur border-b border-theme/70">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="px-2 py-0.5 rounded-md bg-elevated text-sub text-[11px] font-semibold border border-theme">${isVideo ? '영상' : '이미지'}</span>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="toggleBookmark('${item.id}', true)" title="즐겨찾기" class="w-8 h-8 rounded-lg bg-elevated border border-theme flex items-center justify-center text-sm ${item.bookmarked ? 'text-amber-400' : 'text-sub hover:text-main'}">${item.bookmarked ? '★' : '☆'}</button>
+                <button onclick="openEditorModal('${item.id}')" title="수정" class="w-8 h-8 rounded-lg bg-elevated border border-theme text-sub hover:text-indigo-400 flex items-center justify-center text-xs">✎</button>
+                <button onclick="openDeleteConfirm('${item.id}')" title="삭제" class="w-8 h-8 rounded-lg bg-elevated border border-theme text-sub hover:text-rose-400 flex items-center justify-center text-xs">🗑</button>
+                <button onclick="closeDetailModal()" title="닫기 (ESC)" class="w-8 h-8 rounded-lg bg-elevated border border-theme text-sub hover:text-rose-400 flex items-center justify-center text-xs">✕</button>
               </div>
-              <h2 class="text-lg sm:text-xl font-extrabold text-main leading-snug">${escapeHtml(item.title)}</h2>
             </div>
-
-            <div class="flex items-center gap-1 shrink-0">
-              <button onclick="navigateDetail(-1)" title="이전 (←)" class="w-8 h-8 rounded-lg bg-elevated border border-theme text-sub hover:text-main flex items-center justify-center text-xs">←</button>
-              <button onclick="navigateDetail(1)" title="다음 (→)" class="w-8 h-8 rounded-lg bg-elevated border border-theme text-sub hover:text-main flex items-center justify-center text-xs">→</button>
-              <button onclick="toggleBookmark('${item.id}', true)" title="즐겨찾기" class="w-8 h-8 rounded-lg bg-elevated border border-theme flex items-center justify-center text-sm ${item.bookmarked ? 'text-amber-400' : 'text-sub hover:text-main'}">${item.bookmarked ? '★' : '☆'}</button>
-              <button onclick="openEditorModal('${item.id}')" title="수정" class="w-8 h-8 rounded-lg bg-elevated border border-theme text-sub hover:text-indigo-400 flex items-center justify-center text-xs">✎</button>
-              <button onclick="openDeleteConfirm('${item.id}')" title="삭제" class="w-8 h-8 rounded-lg bg-elevated border border-theme text-sub hover:text-rose-400 flex items-center justify-center text-xs">🗑</button>
-              <button onclick="closeDetailModal()" title="닫기 (ESC)" class="w-8 h-8 rounded-lg bg-elevated border border-theme text-sub hover:text-rose-400 flex items-center justify-center text-xs ml-1">✕</button>
-            </div>
+            <h2 data-modal-title title="${escapeHtml(item.title)}" class="text-base sm:text-lg font-extrabold text-main leading-tight whitespace-nowrap overflow-hidden text-ellipsis">${escapeHtml(item.title)}</h2>
           </div>
 
           <!-- PROMPT 섹션 (핵심: 한글 번역 버튼이 복사 버튼 바로 왼쪽에 나란히 배치) -->
@@ -1950,7 +1940,7 @@
           ${item.negative ? `
             <div class="rounded-xl bg-elevated/70 border border-theme overflow-hidden">
               <button onclick="toggleModalNegativeAccordion()" class="w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-elevated transition">
-                <span class="text-xs font-bold text-sub">네거티브 프롬프트 (Negative Prompt)</span>
+                <span class="text-xs font-bold text-sub">네거티브 프롬프트</span>
                 <svg class="w-4 h-4 text-muted transition-transform ${state.modalNegOpen ? 'rotate-180' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
               </button>
               ${state.modalNegOpen ? `
@@ -2020,6 +2010,7 @@
       `;
 
       document.getElementById('detailModalPanel').innerHTML = leftColumn + rightColumn;
+      fitModalTitle();
     }
 
     // =========================================================
@@ -2038,6 +2029,17 @@
       backdropPress[id] = false;
       backdropPress[id + ':up'] = false;
       return pressed && released && event.target.id === id;
+    }
+
+    // 제목이 한 줄에 다 들어오도록 글자 크기를 자동으로 줄입니다.
+    function fitModalTitle() {
+      const el = document.querySelector('[data-modal-title]');
+      if (!el) return;
+      const max = 18, min = 11;
+      for (let size = max; size >= min; size--) {
+        el.style.fontSize = size + 'px';
+        if (el.scrollWidth <= el.clientWidth + 1) break;
+      }
     }
 
     // 이미지 실제 비율을 읽어 배지에 표시 (저장된 예전 값이 아니라 진짜 비율)
