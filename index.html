@@ -453,6 +453,54 @@
       *, *::before, *::after { transition: none !important; animation: none !important; }
     }
 </style>
+<style>
+    /* ===== 공부 자료 뷰어 · unslop 톤 정리 ===== */
+    /* 진행바: 그라데이션 → 단색 액센트 */
+    #studyModalProgressBar, [class*="from-indigo-500"] { background-image: none !important; background-color: var(--accent) !important; }
+
+    /* 리더 본문 조판 */
+    #studyModalPanel { max-width: 1180px !important; }
+    #studyModalBody { padding: 0; }
+    #studyModalBody p { font-size: 13px !important; line-height: 1.85 !important; color: var(--text-secondary) !important; word-break: keep-all; }
+    #studyModalBody h2, #studyModalBody h3 { letter-spacing: -.015em !important; color: var(--text-primary) !important; }
+    #studyModalBody h2 { font-size: 22px !important; line-height: 1.3 !important; }
+    #studyModalBody h3 { font-size: 18px !important; line-height: 1.4 !important; }
+    #studyModalBody figure { margin: 0 !important; }
+    #studyModalBody figure img { border: 1px solid var(--border-color) !important; border-radius: 8px !important; }
+    #studyModalBody figcaption { font-family: 'JetBrains Mono', monospace !important; font-size: 11px !important;
+      line-height: 1.6 !important; color: var(--text-muted) !important; margin-top: 8px !important; letter-spacing: .01em; }
+
+    /* 챕터·배지: 모노 마이크로 라벨로 통일 */
+    #studyModalBody [class*="CHAPTER"], #studyModalBody .chapter-badge {
+      font-family: 'JetBrains Mono', monospace !important; font-size: 11px !important;
+      letter-spacing: .16em !important; text-transform: uppercase; color: var(--text-muted) !important;
+      border: 1px solid var(--border-color) !important; border-radius: 4px !important; padding: 3px 7px !important;
+    }
+
+    /* 헤더 배지/진행 pill 통일 */
+    #studyModalFolderBadge, #studyModalProgressPill {
+      font-family: 'JetBrains Mono', monospace !important; font-size: 11px !important;
+      letter-spacing: .06em; border: 1px solid var(--border-color) !important;
+      background: var(--bg-elevated) !important; color: var(--text-secondary) !important; border-radius: 4px !important;
+    }
+    #studyModalPanel .w-8.h-8 { border-radius: 6px !important; }
+
+    /* 그리드 카드: 상태 pill 하나로 통일 */
+    #studyGrid article, .study-card { border-color: var(--border-color) !important; }
+    #studyGrid article:hover { border-color: var(--acc-border) !important; }
+    #studyGrid article [class*="rounded-full"] {
+      font-family: 'JetBrains Mono', monospace !important; font-size: 10.5px !important;
+      border: 1px solid var(--border-color) !important; padding: 2px 7px !important; border-radius: 999px !important;
+      background: var(--bg-elevated) !important; color: var(--text-secondary) !important;
+    }
+</style>
+<style>
+    /* 공부 자료 대비 보정 */
+    #studyModalBody figcaption { color: var(--text-secondary) !important; }
+    #studyGrid article [class*="text-muted"], #studyGrid article .text-\[11px\] { color: var(--text-secondary) !important; }
+    #studyModalProgressBar { border-radius: 0 !important; }
+    #studyModalPanel .h-\[3px\], #studyModalPanel [class*="h-[3px]"] { background: var(--border-color) !important; }
+</style>
 </head>
 <body class="min-h-screen antialiased selection:bg-indigo-500/30">
 
