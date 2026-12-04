@@ -1829,8 +1829,8 @@
           </div>
         </div>
       ` : `
-        <div class="w-full lg:w-auto lg:shrink-0 bg-[#07090e] border-b lg:border-b-0 lg:border-r border-theme flex flex-col gap-3 p-3 sm:p-4">
-          <div onclick="openZoomLightbox('${item.id}')" class="group relative aspect-square w-full rounded-xl overflow-hidden flex items-center justify-center bg-[#05070b] cursor-zoom-in ring-1 ring-white/5" style="width: min(100%, calc(92vh - 80px));">
+        <div class="w-full lg:w-[calc(92vh-80px)] lg:max-w-[calc(100%-320px)] lg:shrink-0 bg-[#07090e] border-b lg:border-b-0 lg:border-r border-theme flex flex-col gap-3 p-3 sm:p-4">
+          <div onclick="openZoomLightbox('${item.id}')" class="group relative aspect-square w-full rounded-xl overflow-hidden flex items-center justify-center bg-[#05070b] cursor-zoom-in ring-1 ring-white/5">
             <img src="${item.imageUrl || ARTWORKS.cyberpunk}" alt="" aria-hidden="true" draggable="false" class="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-45 select-none pointer-events-none" />
             <img src="${item.imageUrl || ARTWORKS.cyberpunk}" alt="${escapeHtml(item.title)}" draggable="false" onload="updateRatioBadge(this)" class="relative w-full h-full object-contain select-none group-hover:scale-[1.02] transition duration-300" />
             <span data-ratio-badge class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md text-[11px] font-mono text-slate-200 border border-white/10">${escapeHtml(item.aspectRatio || '정사각')}</span>
