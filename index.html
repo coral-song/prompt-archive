@@ -124,6 +124,13 @@
       opacity: 1;
     }
 
+    /* 팝업 헤더: 스크롤 중 버튼이 흔들리지 않도록 색상 전환만 사용 */
+    #detailModalPanel .sticky button,
+    #detailModalPanel .sticky a {
+      transition: background-color .16s ease, border-color .16s ease, color .16s ease !important;
+    }
+    #detailModalPanel .sticky { will-change: transform; transform: translateZ(0); }
+
     /* 모바일 사이드바 드로어 */
     .sidebar-drawer {
       transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
