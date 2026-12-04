@@ -208,29 +208,63 @@
 
     /* ===== unslop pass 2 · 색 통일 (액센트 1색: #5fe3bd) =====
        원칙: 무채색 바탕 + 액센트 1색. 인디고/바이올렛 제거. 그림자·블러 제거. */
-    html, html.dark, :root {
+    /* 다크 기본값 */
+    html.dark, :root {
       --accent: #5fe3bd;
       --accent-soft: rgba(95, 227, 189, .12);
+      --acc-fill: var(--acc-fill);
+      --acc-fill-hover: var(--acc-fill-hover);
+      --acc-on: var(--acc-on);
+      --acc-text: var(--acc-text);
+      --acc-tint: rgba(95, 227, 189, .12);
+      --acc-border: rgba(95, 227, 189, .30);
+      --acc-focus: rgba(95, 227, 189, .55);
       --shadow-card: none;
       --state-warn: #c8964a;
       --state-danger: #c2565a;
     }
+    /* 라이트 모드: 같은 토큰 이름, 밝은 바탕에 맞춘 값 */
+    html:not(.dark) {
+      --bg-base: #f7f6f2;
+      --bg-surface: #ffffff;
+      --bg-elevated: #f4f2ec;
+      --bg-code: #fbfaf6;
+      --bg-well: #f3f1eb;
+      --overlay: rgba(24, 26, 30, .38);
+      --border-color: #ddd8cd;
+      --border-strong: #cbc5b8;
+      --text-primary: #14171b;
+      --text-secondary: #4e545c;
+      --text-muted: #6b7078;
+      --accent: #127a63;
+      --accent-soft: rgba(18, 122, 99, .10);
+      --acc-fill: #127a63;
+      --acc-fill-hover: #0e6a56;
+      --acc-on: #f2fffb;
+      --acc-text: #0b6b57;
+      --acc-tint: rgba(18, 122, 99, .10);
+      --acc-border: rgba(18, 122, 99, .32);
+      --acc-focus: rgba(18, 122, 99, .55);
+      --shadow-card: none;
+      --state-warn: #9a6f22;
+      --state-danger: #a83338;
+    }
 
     /* 액센트 면: 진한 그린 바탕 + 밝은 텍스트 (대비 확보) */
-    .bg-indigo-500, .bg-indigo-600 { background-color: #1f6a58 !important; color: #d9fbef !important; border: 1px solid rgba(95,227,189,.38) !important; }
-    .hover\:bg-indigo-600:hover, .bg-indigo-500:hover { background-color: #26786a !important; }
-    .bg-indigo-500\/15, .bg-indigo-500\/20, .bg-indigo-500\/25, .bg-indigo-500\/12 { background-color: rgba(95,227,189,.12) !important; }
+    .bg-indigo-500, .bg-indigo-600 { background-color: var(--acc-fill) !important; color: var(--acc-on) !important; border: 1px solid var(--acc-border) !important; }
+    .hover\:bg-indigo-600:hover, .bg-indigo-500:hover { background-color: var(--acc-fill-hover) !important; }
+    .bg-indigo-500\/15, .bg-indigo-500\/20, .bg-indigo-500\/25, .bg-indigo-500\/12 { background-color: var(--acc-tint) !important; }
 
     /* 액센트 글자·테두리 */
-    .text-indigo-400, .hover\:text-indigo-400:hover, .text-indigo-300 { color: #7cebcd !important; }
-    [class*="border-indigo-500"] { border-color: rgba(95,227,189,.30) !important; }
-    [class*="ring-indigo-500"] { --tw-ring-color: rgba(95,227,189,.45) !important; }
-    [class*="focus:border-indigo-500"]:focus { border-color: rgba(95,227,189,.55) !important; }
-    input:focus, textarea:focus, select:focus { border-color: rgba(95,227,189,.55) !important; }
+    .text-indigo-400, .hover\:text-indigo-400:hover, .text-indigo-300 { color: var(--acc-text) !important; }
+    [class*="border-indigo-500"] { border-color: var(--acc-border) !important; }
+    [class*="ring-indigo-500"] { --tw-ring-color: var(--acc-focus) !important; }
+    [class*="focus:border-indigo-500"]:focus { border-color: var(--acc-focus) !important; }
+    input:focus, textarea:focus, select:focus { border-color: var(--acc-focus) !important; }
 
     /* 보조 상태색: 한 단계로 축소 */
-    [class*="text-emerald-"], [class*="bg-emerald-"], [class*="border-emerald-"] { color: #7cebcd !important; }
-    [class*="bg-emerald-"] { background-color: rgba(95,227,189,.12) !important; }
+    [class*="text-emerald-"], [class*="bg-emerald-"], [class*="border-emerald-"] { color: var(--acc-text) !important; }
+    [class*="bg-emerald-"] { background-color: var(--acc-tint) !important; }
     [class*="border-emerald-"] { border-color: rgba(95,227,189,.32) !important; }
     [class*="text-amber-"], [class*="bg-amber-"] { color: #c8964a !important; }
     [class*="bg-amber-"] { background-color: rgba(200,150,74,.12) !important; }
@@ -258,7 +292,7 @@
     .bg-gradient-to-br, .bg-gradient-to-r, .bg-gradient-to-t { background-image: none !important; }
 
     /* ===== unslop pass 2-b · 배경색 축소 (표면 4단 + 오버레이 1단) ===== */
-    html, html.dark, :root {
+    html.dark, :root {
       --bg-base:#0b0d12; --bg-surface:#101319; --bg-elevated:#171b22; --bg-code:#080a0e;
       --bg-well:#080a0e; --overlay:rgba(0,0,0,.72);
     }
@@ -270,6 +304,13 @@
     [class*="bg-[#07090e]"], [class*="bg-[#05070b]"], [class*="bg-[#0"], [class*="bg-[#1"]{background-color:var(--bg-well)!important}
     .bg-black, [class*="bg-black/"]{background-color:var(--overlay)!important}
     .bg-white\/5, .bg-white\/10, .bg-white\/15{background-color:rgba(255,255,255,.06)!important}
+
+    /* 라이트 모드 세부 보정 */
+    html:not(.dark) ::placeholder{color:#8a9098!important}
+    html:not(.dark) input, html:not(.dark) textarea, html:not(.dark) select{background-color:#fff!important}
+    html:not(.dark) [class*="bg-black/"]{background-color:rgba(20,22,26,.55)!important}
+    html:not(.dark) [class*="border-white/"]{border-color:rgba(255,255,255,.35)!important}
+    html:not(.dark) .text-muted{color:var(--text-muted)!important}
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-indigo-500/30">
@@ -419,7 +460,7 @@
       <div class="p-3.5 border-t border-theme bg-surface space-y-2">
         <button id="sidebarPrimaryAddBtn" onclick="handleSidebarPrimaryAdd()" class="w-full py-2.5 px-3 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-bold shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-1.5 transition">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
-          <span id="sidebarPrimaryAddLabel">+ 공부 자료 추가</span>
+          <span id="sidebarPrimaryAddLabel">공부 자료 추가</span>
         </button>
 
         <details id="ghPanel" class="rounded-xl bg-elevated border border-theme">
@@ -907,7 +948,7 @@
             id: 'sb-1',
             type: 'split-left',
             chapter: 'CHAPTER 01',
-            heading: '3점 조명(Key · Fill · Rim)만 알아도 절반은 끝난다',
+            heading: '3점 조명(Key · Fill · Rim)의 기본 구조',
             imageUrl: ARTWORKS.studyThreePoint,
             caption: 'Fig 1.1 · 정면 45° 키 라이트, 반대편 필 라이트, 후면 135° 림 라이트의 기본 배치',
             body: '초보일수록 "8k, masterpiece, ultra detailed, hyperrealistic" 같은 품질 수식어를 길게 붙이게 됩니다. 하지만 모델의 주의력(Attention)은 한정되어 있어, 추상적인 칭찬 단어가 많을수록 정작 중요한 피사체와 공간감이 희석됩니다.\n\n대신 빛이 어디서 와서 피사체에 어떻게 떨어지는지(Key Light 45°, Rim Light 135°)만 지정해 주면, AI가 피부 질감과 그림자 깊이까지 자동으로 일관되게 계산합니다.'
@@ -916,7 +957,7 @@
             id: 'sb-2',
             type: 'split-right',
             chapter: 'CHAPTER 02',
-            heading: '림 라이트로 배경과 피사체를 칼같이 분리하기',
+            heading: '림 라이트로 배경과 피사체 분리하기',
             imageUrl: ARTWORKS.portrait,
             caption: 'Fig 1.2 · 시안(Cyan) 키 라이트와 크림슨(Crimson) 림 라이트의 보색 대비 화보',
             body: '어두운 배경에서 인물이 평면적으로 묻혀 보인다면 후면 림 라이트(Rim Light)가 빠져 있기 때문입니다. 머리카락과 어깨 외곽을 따라 얇은 빛 테두리가 생기면 즉시 입체감이 살아납니다.\n\n특히 두 광원의 색상을 보색(Electric Cyan + Crimson Red)으로 주면 별도 후반 보정 없이도 잡지 화보 수준의 컬러 대비를 얻을 수 있습니다.'
@@ -1837,7 +1878,7 @@
       // 사이드바 패널 전환
       document.getElementById('studyPane').classList.toggle('hidden', !isStudy);
       document.getElementById('promptPane').classList.toggle('hidden', isStudy);
-      document.getElementById('sidebarPrimaryAddLabel').textContent = isStudy ? '+ 공부 자료 추가' : '+ 프롬프트 추가';
+      document.getElementById('sidebarPrimaryAddLabel').textContent = isStudy ? '공부 자료 추가' : '프롬프트 추가';
 
       // 헤더 컨트롤 & 그리드 전환
       document.getElementById('studyHeaderControls').classList.toggle('hidden', !isStudy);
