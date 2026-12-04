@@ -20,9 +20,9 @@
           },
           colors: {
             brand: {
-              DEFAULT: '#6366f1',
-              hover: '#4f46e5',
-              light: '#818cf8',
+              DEFAULT: '#5fe3bd',
+              hover: '#43c2a1',
+              light: '#8cf0d6',
             }
           }
         }
@@ -43,7 +43,7 @@
       --text-primary: #0f172a;
       --text-secondary: #475569;
       --text-muted: #64748b;
-      --accent: #6366f1;
+      --accent: #5fe3bd;
       --shadow-card: 0 4px 18px rgba(15, 23, 42, 0.06);
     }
 
@@ -57,7 +57,7 @@
       --text-primary: #f1f5f9;
       --text-secondary: #94a3b8;
       --text-muted: #64748b;
-      --accent: #6366f1;
+      --accent: #5fe3bd;
       --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.38);
     }
 
@@ -206,32 +206,32 @@
     .text-\[11px\]{font-size:12px!important;line-height:1.5!important}
     .text-\[11\.5px\]{font-size:12px!important;line-height:1.5!important}
 
-    /* ===== unslop pass 2 · 색 통일 (액센트 1색: #4ec9a8) =====
+    /* ===== unslop pass 2 · 색 통일 (액센트 1색: #5fe3bd) =====
        원칙: 무채색 바탕 + 액센트 1색. 인디고/바이올렛 제거. 그림자·블러 제거. */
-    :root, .dark {
-      --accent: #4ec9a8;
-      --accent-soft: rgba(78, 201, 168, .12);
+    html, html.dark, :root {
+      --accent: #5fe3bd;
+      --accent-soft: rgba(95, 227, 189, .12);
       --shadow-card: none;
       --state-warn: #c8964a;
       --state-danger: #c2565a;
     }
 
     /* 액센트 면: 진한 그린 바탕 + 밝은 텍스트 (대비 확보) */
-    .bg-indigo-500, .bg-indigo-600 { background-color: #1b5c4c !important; color: #d6f7ec !important; border: 1px solid rgba(78,201,168,.38) !important; }
-    .hover\:bg-indigo-600:hover, .bg-indigo-500:hover { background-color: #22715e !important; }
-    .bg-indigo-500\/15, .bg-indigo-500\/20, .bg-indigo-500\/25, .bg-indigo-500\/12 { background-color: rgba(78,201,168,.10) !important; }
+    .bg-indigo-500, .bg-indigo-600 { background-color: #1f6a58 !important; color: #d9fbef !important; border: 1px solid rgba(95,227,189,.38) !important; }
+    .hover\:bg-indigo-600:hover, .bg-indigo-500:hover { background-color: #26786a !important; }
+    .bg-indigo-500\/15, .bg-indigo-500\/20, .bg-indigo-500\/25, .bg-indigo-500\/12 { background-color: rgba(95,227,189,.12) !important; }
 
     /* 액센트 글자·테두리 */
-    .text-indigo-400, .hover\:text-indigo-400:hover, .text-indigo-300 { color: #6fd6bc !important; }
-    [class*="border-indigo-500"] { border-color: rgba(78,201,168,.30) !important; }
-    [class*="ring-indigo-500"] { --tw-ring-color: rgba(78,201,168,.45) !important; }
-    [class*="focus:border-indigo-500"]:focus { border-color: rgba(78,201,168,.55) !important; }
-    input:focus, textarea:focus, select:focus { border-color: rgba(78,201,168,.55) !important; }
+    .text-indigo-400, .hover\:text-indigo-400:hover, .text-indigo-300 { color: #7cebcd !important; }
+    [class*="border-indigo-500"] { border-color: rgba(95,227,189,.30) !important; }
+    [class*="ring-indigo-500"] { --tw-ring-color: rgba(95,227,189,.45) !important; }
+    [class*="focus:border-indigo-500"]:focus { border-color: rgba(95,227,189,.55) !important; }
+    input:focus, textarea:focus, select:focus { border-color: rgba(95,227,189,.55) !important; }
 
     /* 보조 상태색: 한 단계로 축소 */
-    [class*="text-emerald-"], [class*="bg-emerald-"], [class*="border-emerald-"] { color: #6fd6bc !important; }
-    [class*="bg-emerald-"] { background-color: rgba(78,201,168,.12) !important; }
-    [class*="border-emerald-"] { border-color: rgba(78,201,168,.32) !important; }
+    [class*="text-emerald-"], [class*="bg-emerald-"], [class*="border-emerald-"] { color: #7cebcd !important; }
+    [class*="bg-emerald-"] { background-color: rgba(95,227,189,.12) !important; }
+    [class*="border-emerald-"] { border-color: rgba(95,227,189,.32) !important; }
     [class*="text-amber-"], [class*="bg-amber-"] { color: #c8964a !important; }
     [class*="bg-amber-"] { background-color: rgba(200,150,74,.12) !important; }
     [class*="border-amber-"] { border-color: rgba(200,150,74,.32) !important; }
@@ -254,8 +254,22 @@
     [class*="backdrop-blur"] { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
     #detailModal, #studyModal { backdrop-filter: blur(6px) !important; -webkit-backdrop-filter: blur(6px) !important; }
 
-    /* 그라데이션 → 단색 */
+    /* 그라데이션  단색 */
     .bg-gradient-to-br, .bg-gradient-to-r, .bg-gradient-to-t { background-image: none !important; }
+
+    /* ===== unslop pass 2-b · 배경색 축소 (표면 4단 + 오버레이 1단) ===== */
+    html, html.dark, :root {
+      --bg-base:#0b0d12; --bg-surface:#101319; --bg-elevated:#171b22; --bg-code:#080a0e;
+      --bg-well:#080a0e; --overlay:rgba(0,0,0,.72);
+    }
+    .bg-base{background-color:var(--bg-base)!important}
+    .bg-surface{background-color:var(--bg-surface)!important}
+    .bg-elevated{background-color:var(--bg-elevated)!important}
+    .bg-code{background-color:var(--bg-code)!important}
+    .bg-base\/85, .bg-surface\/60, .bg-surface\/95{background-color:var(--bg-base)!important}
+    [class*="bg-[#07090e]"], [class*="bg-[#05070b]"], [class*="bg-[#0"], [class*="bg-[#1"]{background-color:var(--bg-well)!important}
+    .bg-black, [class*="bg-black/"]{background-color:var(--overlay)!important}
+    .bg-white\/5, .bg-white\/10, .bg-white\/15{background-color:rgba(255,255,255,.06)!important}
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-indigo-500/30">
@@ -287,7 +301,7 @@
             <svg id="themeIconSun" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
             <svg id="themeIconMoon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           </button>
-          <button onclick="toggleMobileSidebar(false)" class="lg:hidden w-8 h-8 rounded-lg bg-elevated border border-theme flex items-center justify-center text-sub hover:text-main" aria-label="사이드바 닫기">✕</button>
+          <button onclick="toggleMobileSidebar(false)" class="lg:hidden w-8 h-8 rounded-lg bg-elevated border border-theme flex items-center justify-center text-sub hover:text-main" aria-label="사이드바 닫기"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex:0 0 auto"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         </div>
       </div>
 
@@ -319,13 +333,13 @@
               placeholder="자료 제목, 본문, 태그 검색..."
               class="w-full pl-8 pr-7 py-2 rounded-xl bg-elevated border border-theme text-xs text-main placeholder:text-muted focus:outline-none focus:border-indigo-500 transition"
             />
-            <button id="clearStudySearchBtn" onclick="clearStudySearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-main text-xs">✕</button>
+            <button id="clearStudySearchBtn" onclick="clearStudySearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-main text-xs"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex:0 0 auto"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
           </div>
 
           <!-- 즐겨찾기만 보기 -->
           <button id="studyBookmarkFilterBtn" onclick="toggleStudyBookmarkOnly()" class="w-full flex items-center justify-between px-3 py-2 rounded-xl border text-xs font-semibold transition">
             <span class="flex items-center gap-1.5">
-              <span class="text-amber-400">★</span>
+              <span class="text-amber-400"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex:0 0 auto"><path d="m12 3.6 2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 17l-5.3 2.8 1.1-5.9L3.5 9.8l5.9-.8z" fill="currentColor"/></svg></span>
               <span>즐겨찾기만 보기</span>
             </span>
             <span id="studyBookmarkCountBadge" class="text-[10px] px-1.5 py-0.5 rounded-md bg-base text-muted font-mono">0</span>
@@ -361,7 +375,7 @@
               placeholder="제목, 영문/한글, 태그 검색..."
               class="w-full pl-8 pr-7 py-2 rounded-xl bg-elevated border border-theme text-xs text-main placeholder:text-muted focus:outline-none focus:border-indigo-500 transition"
             />
-            <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-main text-xs">✕</button>
+            <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-main text-xs"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex:0 0 auto"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
           </div>
 
           <!-- 미디어 필터 & 즐겨찾기 -->
@@ -374,7 +388,7 @@
 
             <button id="bookmarkFilterBtn" onclick="toggleBookmarkOnly()" class="w-full flex items-center justify-between px-3 py-2 rounded-xl border text-xs font-semibold transition">
               <span class="flex items-center gap-1.5">
-                <span class="text-amber-400">★</span>
+                <span class="text-amber-400"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex:0 0 auto"><path d="m12 3.6 2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 17l-5.3 2.8 1.1-5.9L3.5 9.8l5.9-.8z" fill="currentColor"/></svg></span>
                 <span>즐겨찾기만 보기</span>
               </span>
               <span id="bookmarkCountBadge" class="text-[10px] px-1.5 py-0.5 rounded-md bg-base text-muted font-mono">0</span>
@@ -512,15 +526,15 @@
           <div class="flex items-center gap-1.5 shrink-0">
             <!-- 읽기 뷰 / 블록 편집 전환 -->
             <div class="inline-flex items-center p-0.5 rounded-xl bg-elevated border border-theme">
-              <button id="studyTabRead" onclick="setStudyModalMode('read')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition whitespace-nowrap">📖 읽기 뷰</button>
-              <button id="studyTabEdit" onclick="setStudyModalMode('edit')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition whitespace-nowrap">✍️ 블록 편집</button>
+              <button id="studyTabRead" onclick="setStudyModalMode('read')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition whitespace-nowrap"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex:0 0 auto"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H13v16h4.5A2.5 2.5 0 0 1 20 21.5z"/></svg> 읽기 뷰</button>
+              <button id="studyTabEdit" onclick="setStudyModalMode('edit')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition whitespace-nowrap"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex:0 0 auto"><path d="M15.5 4.5 19.5 8.5 8 20H4v-4z"/></svg> 블록 편집</button>
             </div>
 
-            <button id="studyNavPrevBtn" onclick="navigateStudy(-1)" title="이전 글 (←)" class="hidden sm:flex w-8 h-8 rounded-lg bg-elevated border border-theme text-sub hover:text-main items-center justify-center text-xs">←</button>
-            <button id="studyNavNextBtn" onclick="navigateStudy(1)" title="다음 글 (→)" class="hidden sm:flex w-8 h-8 rounded-lg bg-elevated border border-theme text-sub hover:text-main items-center justify-center text-xs">→</button>
-            <button id="studyModalBookmarkBtn" onclick="toggleActiveStudyBookmark()" title="즐겨찾기" class="w-8 h-8 rounded-lg bg-elevated border border-theme flex items-center justify-center text-sm transition">☆</button>
-            <button id="studyModalDeleteBtn" onclick="openDeleteStudyConfirm()" title="삭제" class="w-8 h-8 rounded-lg bg-elevated border border-theme text-sub hover:text-rose-400 flex items-center justify-center text-xs transition">🗑</button>
-            <button onclick="closeStudyModal()" title="닫기 (ESC)" class="w-8 h-8 rounded-lg bg-elevated border border-theme text-sub hover:text-rose-400 flex items-center justify-center text-xs ml-0.5 transition">✕</button>
+            <button id="studyNavPrevBtn" onclick="navigateStudy(-1)" title="이전 글 ()" class="hidden sm:flex w-8 h-8 rounded-lg bg-elevated border border-theme text-sub hover:text-main items-center justify-center text-xs"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex:0 0 auto"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <button id="studyNavNextBtn" onclick="navigateStudy(1)" title="다음 글 ()" class="hidden sm:flex w-8 h-8 rounded-lg bg-elevated border border-theme text-sub hover:text-main items-center justify-center text-xs"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex:0 0 auto"><path d="M9 5l7 7-7 7"/></svg></button>
+            <button id="studyModalBookmarkBtn" onclick="toggleActiveStudyBookmark()" title="즐겨찾기" class="w-8 h-8 rounded-lg bg-elevated border border-theme flex items-center justify-center text-sm transition"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex:0 0 auto"><path d="m12 3.6 2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 17l-5.3 2.8 1.1-5.9L3.5 9.8l5.9-.8z"/></svg></button>
+            <button id="studyModalDeleteBtn" onclick="openDeleteStudyConfirm()" title="삭제" class="w-8 h-8 rounded-lg bg-elevated border border-theme text-sub hover:text-rose-400 flex items-center justify-center text-xs transition"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex:0 0 auto"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg></button>
+            <button onclick="closeStudyModal()" title="닫기 (ESC)" class="w-8 h-8 rounded-lg bg-elevated border border-theme text-sub hover:text-rose-400 flex items-center justify-center text-xs ml-0.5 transition"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex:0 0 auto"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
           </div>
         </div>
         <!-- 실시간 스크롤 읽기 진행률 바 (3px) -->
@@ -550,7 +564,7 @@
       <div id="lightboxCaption" class="text-xs sm:text-sm font-semibold text-slate-200 truncate pr-4"></div>
       <div class="flex items-center gap-2 shrink-0">
         <button id="lightboxZoomBtn" onclick="toggleLightboxZoom()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition">확대 (1.7×)</button>
-        <button onclick="closeZoomLightbox()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-rose-500/80 text-white flex items-center justify-center text-sm transition" aria-label="라이트박스 닫기">✕</button>
+        <button onclick="closeZoomLightbox()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-rose-500/80 text-white flex items-center justify-center text-sm transition" aria-label="라이트박스 닫기"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex:0 0 auto"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
     </div>
     <div class="relative flex-1 w-full max-w-5xl flex items-center justify-center overflow-auto rounded-2xl">
@@ -565,15 +579,15 @@
     <div class="modal-panel w-full max-w-2xl max-h-[92vh] bg-surface border border-theme rounded-2xl shadow-2xl overflow-hidden flex flex-col">
       <div class="px-5 py-4 border-b border-theme flex items-center justify-between">
         <h2 id="editorModalTitle" class="text-base font-extrabold text-main">새 프롬프트 추가</h2>
-        <button onclick="closeEditorModal()" class="w-8 h-8 rounded-lg bg-elevated text-sub hover:text-main flex items-center justify-center">✕</button>
+        <button onclick="closeEditorModal()" class="w-8 h-8 rounded-lg bg-elevated text-sub hover:text-main flex items-center justify-center"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex:0 0 auto"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
 
       <form id="promptForm" onsubmit="savePromptForm(event)" class="flex-1 overflow-y-auto p-5 space-y-4">
         <input type="hidden" id="editId" />
 
         <div class="grid grid-cols-2 gap-2">
-          <button type="button" id="formTypeImage" onclick="setFormMediaType('image')" class="py-2 rounded-xl border text-xs font-bold transition">🖼️ 이미지 프롬프트</button>
-          <button type="button" id="formTypeVideo" onclick="setFormMediaType('video')" class="py-2 rounded-xl border text-xs font-bold transition">▶️ YouTube 영상 프롬프트</button>
+          <button type="button" id="formTypeImage" onclick="setFormMediaType('image')" class="py-2 rounded-xl border text-xs font-bold transition"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex:0 0 auto"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m3 16 4.5-4.5 3.5 3.5L15 11l6 6"/></svg> 이미지 프롬프트</button>
+          <button type="button" id="formTypeVideo" onclick="setFormMediaType('video')" class="py-2 rounded-xl border text-xs font-bold transition"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex:0 0 auto"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10.5 9.2v5.6l4.6-2.8z" fill="currentColor" stroke="none"/></svg> YouTube 영상 프롬프트</button>
         </div>
 
         <div id="formImageSection" class="space-y-3">
@@ -748,7 +762,7 @@
           </defs>
           <rect width="800" height="600" fill="url(#neb)"/>
           <circle cx="400" cy="225" r="128" fill="none" stroke="#fde68a" stroke-opacity="0.32" stroke-width="2"/>
-          <path d="M250 375 Q400 325 550 375 L465 520 Q400 545 335 520 Z" fill="#17192d" stroke="#818cf8" stroke-opacity="0.4" stroke-width="2"/>
+          <path d="M250 375 Q400 325 550 375 L465 520 Q400 545 335 520 Z" fill="#17192d" stroke="#8cf0d6" stroke-opacity="0.4" stroke-width="2"/>
           <rect x="330" y="210" width="140" height="165" rx="8" fill="#1e2240" stroke="url(#gold)" stroke-width="2.5"/>
           <path d="M320 215 L400 138 L480 215 Z" fill="#312e81" stroke="#fde68a" stroke-width="2"/>
           <rect x="378" y="275" width="44" height="72" rx="22" fill="#fde68a" opacity="0.88"/>
@@ -778,7 +792,7 @@
           <path d="M0 468 Q290 335 800 285" stroke="#f43f5e" stroke-width="11" fill="none" opacity="0.88"/>
           <path d="M0 510 Q340 385 800 326" stroke="#fb923c" stroke-width="6" fill="none" opacity="0.76"/>
           <path d="M0 398 Q310 315 800 422" stroke="#38bdf8" stroke-width="9" fill="none" opacity="0.88"/>
-          <path d="M0 356 Q360 285 800 472" stroke="#818cf8" stroke-width="5" fill="none" opacity="0.68"/>
+          <path d="M0 356 Q360 285 800 472" stroke="#8cf0d6" stroke-width="5" fill="none" opacity="0.68"/>
         </svg>
       `),
       // 공부 자료 전용 다이어그램 SVG
@@ -796,7 +810,7 @@
           <g transform="translate(175,392)"><circle r="22" fill="#0c2638" stroke="#38bdf8" stroke-width="2.5"/><text y="42" text-anchor="middle" fill="#7dd3fc" font-family="monospace" font-size="12" font-weight="700">KEY LIGHT (45°)</text></g>
           <g transform="translate(625,392)"><circle r="22" fill="#22193d" stroke="#a78bfa" stroke-width="2.5"/><text y="42" text-anchor="middle" fill="#c4b5fd" font-family="monospace" font-size="12" font-weight="700">FILL LIGHT</text></g>
           <g transform="translate(625,118)"><circle r="22" fill="#361020" stroke="#f43f5e" stroke-width="2.5"/><text y="42" text-anchor="middle" fill="#fda4af" font-family="monospace" font-size="12" font-weight="700">RIM LIGHT (135°)</text></g>
-          <rect x="348" y="454" width="104" height="32" rx="8" fill="#1b1f2e" stroke="#6366f1"/><text x="400" y="475" text-anchor="middle" fill="#e0e7ff" font-family="monospace" font-size="11.5" font-weight="700">CAM 85mm</text>
+          <rect x="348" y="454" width="104" height="32" rx="8" fill="#1b1f2e" stroke="#5fe3bd"/><text x="400" y="475" text-anchor="middle" fill="#e0e7ff" font-family="monospace" font-size="11.5" font-weight="700">CAM 85mm</text>
         </svg>
       `),
       studyKelvin: svgToUri(`
@@ -819,10 +833,10 @@
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 540">
           <rect width="800" height="540" fill="#090b12"/>
           <text x="48" y="58" fill="#f1f5f9" font-family="sans-serif" font-size="17" font-weight="800">DOLLY-IN vs OPTICAL ZOOM</text>
-          <rect x="48" y="88" width="704" height="190" rx="16" fill="#131620" stroke="#6366f1" stroke-opacity="0.5"/>
-          <text x="74" y="122" fill="#818cf8" font-family="monospace" font-size="13" font-weight="700">DOLLY-IN (카메라 물리 이동)</text>
+          <rect x="48" y="88" width="704" height="190" rx="16" fill="#131620" stroke="#5fe3bd" stroke-opacity="0.5"/>
+          <text x="74" y="122" fill="#8cf0d6" font-family="monospace" font-size="13" font-weight="700">DOLLY-IN (카메라 물리 이동)</text>
           <line x1="90" y1="226" x2="540" y2="226" stroke="#475569" stroke-width="4"/>
-          <rect x="120" y="176" width="68" height="42" rx="8" fill="#6366f1"/>
+          <rect x="120" y="176" width="68" height="42" rx="8" fill="#5fe3bd"/>
           <line x1="205" y1="197" x2="360" y2="197" stroke="#38bdf8" stroke-width="3" stroke-dasharray="6 5"/>
           <polygon points="374,197 356,188 356,206" fill="#38bdf8"/>
           <circle cx="620" cy="188" r="42" fill="#1b1f2e" stroke="#f43f5e" stroke-width="3"/>
@@ -839,7 +853,7 @@
           <rect width="800" height="540" fill="#090b12"/>
           <text x="48" y="60" fill="#f1f5f9" font-family="sans-serif" font-size="17" font-weight="800">DIFFUSION: FORWARD vs REVERSE DENOISING</text>
           <g transform="translate(56,120)">
-            <rect width="140" height="140" rx="14" fill="#1e1b4b" stroke="#818cf8" stroke-width="2"/><text x="70" y="75" text-anchor="middle" fill="#e0e7ff" font-family="monospace" font-size="13" font-weight="700">x₀ Clean</text>
+            <rect width="140" height="140" rx="14" fill="#1e1b4b" stroke="#8cf0d6" stroke-width="2"/><text x="70" y="75" text-anchor="middle" fill="#e0e7ff" font-family="monospace" font-size="13" font-weight="700">x₀ Clean</text>
             <line x1="154" y1="70" x2="210" y2="70" stroke="#f43f5e" stroke-width="3"/><polygon points="222,70 206,62 206,78" fill="#f43f5e"/>
             <rect x="234" width="140" height="140" rx="14" fill="#1b1f2e" stroke="#64748b" stroke-dasharray="4 4"/><text x="304" y="75" text-anchor="middle" fill="#cbd5e1" font-family="monospace" font-size="13">xₜ Noise</text>
             <line x1="388" y1="70" x2="444" y2="70" stroke="#f43f5e" stroke-width="3"/><polygon points="456,70 440,62 440,78" fill="#f43f5e"/>
@@ -855,10 +869,10 @@
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 540">
           <rect width="800" height="540" fill="#090b12"/>
           <text x="48" y="60" fill="#f1f5f9" font-family="sans-serif" font-size="17" font-weight="800">LATENT SPACE &amp; VAE COMPRESSION</text>
-          <rect x="52" y="130" width="160" height="240" rx="14" fill="#131620" stroke="#6366f1" stroke-width="2"/>
+          <rect x="52" y="130" width="160" height="240" rx="14" fill="#131620" stroke="#5fe3bd" stroke-width="2"/>
           <text x="132" y="245" text-anchor="middle" fill="#e0e7ff" font-family="monospace" font-size="13" font-weight="700">Pixel Space</text>
           <text x="132" y="268" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="11">1024×1024×3</text>
-          <polygon points="228,250 286,210 286,290" fill="#6366f1" fill-opacity="0.35" stroke="#818cf8"/>
+          <polygon points="228,250 286,210 286,290" fill="#5fe3bd" fill-opacity="0.35" stroke="#8cf0d6"/>
           <text x="262" y="318" text-anchor="middle" fill="#a5b4fc" font-family="monospace" font-size="11">VAE Enc</text>
           <rect x="304" y="175" width="192" height="150" rx="16" fill="#1b1f2e" stroke="#38bdf8" stroke-width="2.5"/>
           <text x="400" y="242" text-anchor="middle" fill="#7dd3fc" font-family="monospace" font-size="14" font-weight="700">Latent z</text>
@@ -1575,7 +1589,7 @@
       if (btnEl) {
         const orig = btnEl.dataset.origHtml || btnEl.innerHTML;
         btnEl.dataset.origHtml = orig;
-        btnEl.innerHTML = '<span>복사됨 ✓</span>';
+        btnEl.innerHTML = '<span>복사됨 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex:0 0 auto"><path d="m4 12.5 5 5L20 6.5"/></svg></span>';
         btnEl.classList.add('!bg-emerald-600', '!text-white', '!border-emerald-500');
         clearTimeout(btnEl._copyTimer);
         btnEl._copyTimer = setTimeout(() => {
@@ -1712,6 +1726,15 @@
       setGhStatus(`이전 완료: ${done}개 성공${failed ? `, ${failed}개 실패 (${lastError})` : ''} · 커밋 ${commits}회`);
       showToast(`이미지 ${done}개를 커밋 ${commits}회로 옮겼습니다.`);
       renderAll();
+    }
+
+    const ICON_PATHS={"image": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><circle cx=\"8.5\" cy=\"9.5\" r=\"1.6\"/><path d=\"m3 16 4.5-4.5 3.5 3.5L15 11l6 6\"/>", "play": "<rect x=\"2.5\" y=\"5\" width=\"19\" height=\"14\" rx=\"3\"/><path d=\"M10.5 9.2v5.6l4.6-2.8z\" fill=\"currentColor\" stroke=\"none\"/>", "book": "<path d=\"M4 5.5A2.5 2.5 0 0 1 6.5 3H11v16H6.5A2.5 2.5 0 0 0 4 21.5z\"/><path d=\"M20 5.5A2.5 2.5 0 0 0 17.5 3H13v16h4.5A2.5 2.5 0 0 1 20 21.5z\"/>", "pen": "<path d=\"M15.5 4.5 19.5 8.5 8 20H4v-4z\"/>", "trash": "<path d=\"M4 7h16\"/><path d=\"M9 7V5h6v2\"/><path d=\"M6 7l1 13h10l1-13\"/><path d=\"M10 11v6M14 11v6\"/>", "bulb": "<path d=\"M9 18h6\"/><path d=\"M10 21h4\"/><path d=\"M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z\"/>", "zoom": "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.6-3.6\"/>", "star": "<path d=\"m12 3.6 2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 17l-5.3 2.8 1.1-5.9L3.5 9.8l5.9-.8z\"/>", "starOn": "<path d=\"m12 3.6 2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 17l-5.3 2.8 1.1-5.9L3.5 9.8l5.9-.8z\" fill=\"currentColor\"/>", "check": "<path d=\"m4 12.5 5 5L20 6.5\"/>", "close": "<path d=\"M6 6l12 12M18 6 6 18\"/>", "left": "<path d=\"M15 5l-7 7 7 7\"/>", "right": "<path d=\"M9 5l7 7-7 7\"/>", "up": "<path d=\"M5 15l7-7 7 7\"/>", "down": "<path d=\"M5 9l7 7 7-7\"/>", "swap": "<path d=\"M4 9h13l-3-3\"/><path d=\"M20 15H7l3 3\"/>", "copy": "<rect x=\"9\" y=\"9\" width=\"11\" height=\"11\" rx=\"2\"/><path d=\"M5 15H4V5a1 1 0 0 1 1-1h10v1\"/>", "box": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"3\"/>"};
+    function ic(name, size) {
+      const p = ICON_PATHS[name];
+      if (!p) return '';
+      const s = size || 14;
+      const fill = name === 'starOn' ? 'currentColor' : 'none';
+      return '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="' + fill + '" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex:0 0 auto">' + p + '</svg>';
     }
 
     function compressFileToWebP(file, cb) {
@@ -1893,15 +1916,15 @@
           return `
             <div class="flex items-center gap-1 px-1 py-1 rounded-lg bg-elevated border border-theme">
               <div class="flex flex-col">
-                <button onclick="moveStudyFolder(${idx}, -1)" ${idx === 1 ? 'disabled' : ''} class="w-5 h-3.5 text-[9px] leading-none text-muted hover:text-main disabled:opacity-25">▲</button>
-                <button onclick="moveStudyFolder(${idx}, 1)" ${idx === STUDY_FOLDERS.length - 1 ? 'disabled' : ''} class="w-5 h-3.5 text-[9px] leading-none text-muted hover:text-main disabled:opacity-25">▼</button>
+                <button onclick="moveStudyFolder(${idx}, -1)" ${idx === 1 ? 'disabled' : ''} class="w-5 h-3.5 text-[9px] leading-none text-muted hover:text-main disabled:opacity-25">${ic('up')}</button>
+                <button onclick="moveStudyFolder(${idx}, 1)" ${idx === STUDY_FOLDERS.length - 1 ? 'disabled' : ''} class="w-5 h-3.5 text-[9px] leading-none text-muted hover:text-main disabled:opacity-25">${ic('down')}</button>
               </div>
               <input type="text" value="${escapeHtml(name)}" maxlength="30"
                 onchange="renameStudyFolder(${idx}, this)"
                 onkeydown="if(event.key==='Enter'){this.blur();}"
                 class="flex-1 min-w-0 px-2 py-1 rounded-md bg-base border border-transparent focus:border-indigo-500 text-xs text-main focus:outline-none" />
               <span class="text-[10px] font-mono text-muted w-5 text-right">${count}</span>
-              <button onclick="deleteStudyFolder(${idx})" class="w-6 h-6 rounded-md text-muted hover:text-rose-400 hover:bg-rose-500/10 text-xs">✕</button>
+              <button onclick="deleteStudyFolder(${idx})" class="w-6 h-6 rounded-md text-muted hover:text-rose-400 hover:bg-rose-500/10 text-xs">${ic('close')}</button>
             </div>`;
         }).join('');
         folderNav.innerHTML = `
@@ -1951,7 +1974,7 @@
     function renderStudyToolbar() {
       const filtered = getFilteredStudyPosts();
       const parts = [];
-      if (state.studyBookmarkOnly) parts.push('★ 즐겨찾기');
+      if (state.studyBookmarkOnly) parts.push('<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex:0 0 auto"><path d="m12 3.6 2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 17l-5.3 2.8 1.1-5.9L3.5 9.8l5.9-.8z" fill="currentColor"/></svg> 즐겨찾기');
       parts.push(state.studyFolder);
       document.getElementById('currentViewTitle').textContent = parts.join(' · ');
       document.getElementById('currentCountPill').textContent = filtered.length;
@@ -1995,7 +2018,7 @@
         const isDone = prog >= 100;
         const cover = post.coverUrl || ARTWORKS.studyThreePoint;
         const progBadge = isDone
-          ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-mono text-[10px] font-bold">완독 ✓</span>`
+          ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-mono text-[10px] font-bold">완독 ${ic('check')}</span>`
           : (prog > 0
             ? `<span class="px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-400 font-mono text-[10px] font-bold">${prog}% 읽는 중</span>`
             : `<span class="text-[10px] font-mono text-muted">읽기 전</span>`);
@@ -2011,7 +2034,7 @@
 
               <button onclick="event.stopPropagation(); toggleStudyBookmark('${post.id}')" title="즐겨찾기"
                 class="absolute top-2.5 right-2.5 w-8 h-8 rounded-lg bg-black/55 hover:bg-black/80 backdrop-blur-md border border-white/15 flex items-center justify-center text-sm transition ${post.bookmarked ? 'text-amber-400' : 'text-slate-300 hover:text-amber-300'}">
-                ${post.bookmarked ? '★' : '☆'}
+                ${post.bookmarked ? ic('starOn') : ic('star')}
               </button>
 
               <!-- 하단 얇은 진행률 바 -->
@@ -2141,7 +2164,7 @@
       saveStudyPosts();
       renderAll();
       if (state.activeStudyId === id) updateStudyModalHeader();
-      showToast(post.bookmarked ? '즐겨찾기에 추가했습니다 ★' : '즐겨찾기를 해제했습니다.');
+      showToast(post.bookmarked ? '즐겨찾기에 추가했습니다 <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex:0 0 auto"><path d="m12 3.6 2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 17l-5.3 2.8 1.1-5.9L3.5 9.8l5.9-.8z" fill="currentColor"/></svg>' : '즐겨찾기를 해제했습니다.');
     }
 
     // =========================================================
@@ -2262,7 +2285,7 @@
       document.getElementById('studyModalFolderBadge').textContent = target.folder || STUDY_FOLDERS[1];
       document.getElementById('studyModalHeaderTitle').textContent = target.title || '새 공부 자료 작성';
       const prog = target.progress || 0;
-      document.getElementById('studyModalProgressPill').textContent = prog >= 100 ? '완독 ✓' : `${prog}%`;
+      document.getElementById('studyModalProgressPill').textContent = prog >= 100 ? '완독 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex:0 0 auto"><path d="m4 12.5 5 5L20 6.5"/></svg>' : `${prog}%`;
       document.getElementById('studyModalProgressBar').style.width = `${prog}%`;
 
       document.getElementById('studyTabRead').className = `px-2.5 py-1 rounded-lg text-[11px] font-bold transition whitespace-nowrap ${!isEdit ? 'bg-indigo-500 text-white shadow' : 'text-sub hover:text-main'}`;
@@ -2275,7 +2298,7 @@
       const nextBtn = document.getElementById('studyNavNextBtn');
 
       if (bmBtn) {
-        bmBtn.textContent = target.bookmarked ? '★' : '☆';
+        bmBtn.innerHTML = target.bookmarked ? ic('starOn') : ic('star');
         bmBtn.className = `w-8 h-8 rounded-lg bg-elevated border border-theme flex items-center justify-center text-sm transition ${!hasExisting ? 'hidden' : ''} ${target.bookmarked ? 'text-amber-400' : 'text-sub hover:text-amber-300'}`;
       }
       if (delBtn) delBtn.classList.toggle('hidden', !hasExisting);
@@ -2304,7 +2327,7 @@
     }
 
     /**
-     * 📖 안 #1 · 매거진 지그재그 읽기 뷰 렌더러
+     *  안 #1 · 매거진 지그재그 읽기 뷰 렌더러
      */
     function renderStudyMagazineView(container) {
       const post = studyPosts.find(p => p.id === state.activeStudyId);
@@ -2325,7 +2348,7 @@
                 <div onclick="openStudyBlockLightbox('${post.id}', '${blk.id}')"
                   class="group relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-[#07090e] border border-theme hover:border-indigo-500/60 p-2 flex items-center justify-center cursor-zoom-in transition shadow-lg">
                   <img src="${imgSrc}" alt="${escapeHtml(blk.caption || blk.heading || '')}" onerror="this.onerror=null;this.src=ARTWORKS.studyThreePoint" class="max-w-full max-h-full w-auto h-auto object-contain group-hover:scale-[1.02] transition duration-300" />
-                  <span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-md bg-black/75 backdrop-blur-md text-[10px] font-semibold text-white border border-white/10 opacity-0 group-hover:opacity-100 transition">확대 🔍</span>
+                  <span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-md bg-black/75 backdrop-blur-md text-[10px] font-semibold text-white border border-white/10 opacity-0 group-hover:opacity-100 transition">확대 ${ic('zoom')}</span>
                 </div>
                 ${blk.caption ? `<figcaption class="mt-2 text-[11.5px] italic text-muted leading-relaxed px-1">${escapeHtml(blk.caption)}</figcaption>` : ''}
               </figure>
@@ -2383,7 +2406,7 @@
           return `
             <section class="rounded-2xl bg-indigo-500/10 border border-indigo-500/30 p-5 space-y-2">
               <div class="flex items-center gap-2 text-xs sm:text-sm font-extrabold text-indigo-400">
-                <span>💡</span>
+                <span>${ic('bulb')}</span>
                 <span>${escapeHtml(blk.heading || '핵심 요약')}</span>
               </div>
               <div class="study-prose text-main/90 text-sm">${formatParagraphs(blk.body)}</div>
@@ -2398,7 +2421,7 @@
               <div onclick="openStudyBlockLightbox('${post.id}', '${blk.id}')"
                 class="group relative w-full rounded-2xl overflow-hidden bg-[#07090e] border border-theme hover:border-indigo-500/60 p-3 flex items-center justify-center cursor-zoom-in transition">
                 <img src="${imgSrc}" alt="${escapeHtml(blk.caption || '')}" onerror="this.onerror=null;this.src=ARTWORKS.studyThreePoint" class="max-h-[460px] w-auto object-contain group-hover:scale-[1.01] transition duration-300" />
-                <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/75 text-[11px] font-semibold text-white opacity-0 group-hover:opacity-100 transition">크게 보기 🔍</span>
+                <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/75 text-[11px] font-semibold text-white opacity-0 group-hover:opacity-100 transition">크게 보기 ${ic('zoom')}</span>
               </div>
               ${blk.caption ? `<figcaption class="text-center text-xs italic text-muted">${escapeHtml(blk.caption)}</figcaption>` : ''}
             </figure>
@@ -2441,10 +2464,10 @@
                   ? 'bg-emerald-600 border-emerald-500 text-white shadow'
                   : 'bg-surface hover:border-emerald-500/60 border-theme text-main'
               }">
-                <span>${isDone ? '✓ 완독 완료 (100%)' : '☐ 완독 체크 (100%)'}</span>
+                <span>${isDone ? ' 완독 완료 (100%)' : ' 완독 체크 (100%)'}</span>
               </button>
               <button onclick="setStudyModalMode('edit')" class="px-4 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/35 text-indigo-400 text-xs font-bold transition">
-                ✍️ 이 글 수정하기
+                ${ic('pen')} 이 글 수정하기
               </button>
             </div>
 
@@ -2452,12 +2475,12 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 ${prevPost ? `
                   <button onclick="openStudyModal('${prevPost.id}', 'read', false)" class="text-left p-4 rounded-2xl bg-elevated/60 hover:bg-elevated border border-theme hover:border-indigo-500/45 transition">
-                    <div class="text-[10.5px] font-mono text-muted mb-1">← 이전 공부 자료</div>
+                    <div class="text-[10.5px] font-mono text-muted mb-1">${ic('left')} 이전 공부 자료</div>
                     <div class="text-xs sm:text-sm font-bold text-main truncate">${escapeHtml(prevPost.title)}</div>
                   </button>` : '<div></div>'}
                 ${nextPost ? `
                   <button onclick="openStudyModal('${nextPost.id}', 'read', false)" class="text-right p-4 rounded-2xl bg-elevated/60 hover:bg-elevated border border-theme hover:border-indigo-500/45 transition">
-                    <div class="text-[10.5px] font-mono text-muted mb-1">다음 공부 자료 →</div>
+                    <div class="text-[10.5px] font-mono text-muted mb-1">다음 공부 자료 ${ic('right')}</div>
                     <div class="text-xs sm:text-sm font-bold text-main truncate">${escapeHtml(nextPost.title)}</div>
                   </button>` : ''}
               </div>
@@ -2473,7 +2496,7 @@
         if (maxScroll <= 0) return;
         const pct = Math.max(0, Math.min(100, Math.round((container.scrollTop / maxScroll) * 100)));
         document.getElementById('studyModalProgressBar').style.width = `${pct}%`;
-        document.getElementById('studyModalProgressPill').textContent = pct >= 100 ? '완독 ✓' : `${pct}%`;
+        document.getElementById('studyModalProgressPill').textContent = pct >= 100 ? '완독 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex:0 0 auto"><path d="m4 12.5 5 5L20 6.5"/></svg>' : `${pct}%`;
         if (Math.abs((post.progress || 0) - pct) >= 2 || pct === 100) {
           post.progress = pct;
           saveStudyPosts();
@@ -2488,7 +2511,7 @@
       saveStudyPosts();
       updateStudyModalHeader();
       renderStudyModalBody({ preserveScroll: true });
-      showToast(post.progress === 100 ? '완독 처리되었습니다 ✓' : '완독 표시를 해제했습니다.');
+      showToast(post.progress === 100 ? '완독 처리되었습니다 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex:0 0 auto"><path d="m4 12.5 5 5L20 6.5"/></svg>' : '완독 표시를 해제했습니다.');
     }
 
     async function toggleStudyPromptTranslate(postId, blockId) {
@@ -2527,7 +2550,7 @@
     }
 
     /**
-     * ✍️ 블로그형 블록 편집기 렌더러
+     * ️ 블로그형 블록 편집기 렌더러
      */
     const STUDY_BLOCK_META = {
       'split-left': { label: '좌 이미지 + 우 글', cls: 'bg-indigo-500/15 text-indigo-400 border-indigo-500/35' },
@@ -2638,11 +2661,11 @@
                 <span class="px-2 py-0.5 rounded-md border text-[10.5px] font-bold ${meta.cls}">${meta.label}</span>
               </div>
               <div class="flex items-center gap-1">
-                ${isSplit ? `<button type="button" onclick="flipDraftBlock('${blk.id}')" class="px-2.5 py-1 rounded-lg bg-elevated hover:bg-indigo-500/20 border border-theme text-[11px] font-semibold text-main transition">⇄ 좌우 전환</button>` : ''}
-                <button type="button" onclick="moveDraftBlock(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-elevated border border-theme text-sub hover:text-main disabled:opacity-30 text-xs" title="위로">▲</button>
-                <button type="button" onclick="moveDraftBlock(${idx}, 1)" ${idx === d.blocks.length - 1 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-elevated border border-theme text-sub hover:text-main disabled:opacity-30 text-xs" title="아래로">▼</button>
-                <button type="button" onclick="duplicateDraftBlock(${idx})" class="w-7 h-7 rounded-lg bg-elevated border border-theme text-sub hover:text-indigo-400 text-xs" title="복제">⧉</button>
-                <button type="button" onclick="deleteDraftBlock('${blk.id}')" class="w-7 h-7 rounded-lg bg-elevated border border-theme text-sub hover:text-rose-400 text-xs ml-0.5" title="삭제">✕</button>
+                ${isSplit ? `<button type="button" onclick="flipDraftBlock('${blk.id}')" class="px-2.5 py-1 rounded-lg bg-elevated hover:bg-indigo-500/20 border border-theme text-[11px] font-semibold text-main transition"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex:0 0 auto"><path d="M4 9h13l-3-3"/><path d="M20 15H7l3 3"/></svg> 좌우 전환</button>` : ''}
+                <button type="button" onclick="moveDraftBlock(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-elevated border border-theme text-sub hover:text-main disabled:opacity-30 text-xs" title="위로">${ic('up')}</button>
+                <button type="button" onclick="moveDraftBlock(${idx}, 1)" ${idx === d.blocks.length - 1 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-elevated border border-theme text-sub hover:text-main disabled:opacity-30 text-xs" title="아래로">${ic('down')}</button>
+                <button type="button" onclick="duplicateDraftBlock(${idx})" class="w-7 h-7 rounded-lg bg-elevated border border-theme text-sub hover:text-indigo-400 text-xs" title="복제">${ic('copy')}</button>
+                <button type="button" onclick="deleteDraftBlock('${blk.id}')" class="w-7 h-7 rounded-lg bg-elevated border border-theme text-sub hover:text-rose-400 text-xs ml-0.5" title="삭제">${ic('close')}</button>
               </div>
             </div>
             ${fields}
@@ -2854,7 +2877,7 @@
       updateStudyModalHeader();
       renderStudyModalBody();
       renderAll();
-      showToast('공부 자료가 저장되었습니다 ✓');
+      showToast('공부 자료가 저장되었습니다 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex:0 0 auto"><path d="m4 12.5 5 5L20 6.5"/></svg>');
     }
 
     // =========================================================
@@ -2946,12 +2969,12 @@
         const count = items.filter(i => i[field] === name).length;
         return `<div class="flex items-center gap-1 px-1 py-1 rounded-lg bg-elevated border border-theme">
           <div class="flex flex-col">
-            <button onclick="moveTaxonomy('${type}',${idx},-1)" ${idx === 1 ? 'disabled' : ''} class="w-5 h-3.5 text-[9px] text-muted hover:text-main disabled:opacity-25">▲</button>
-            <button onclick="moveTaxonomy('${type}',${idx},1)" ${idx === list.length - 1 ? 'disabled' : ''} class="w-5 h-3.5 text-[9px] text-muted hover:text-main disabled:opacity-25">▼</button>
+            <button onclick="moveTaxonomy('${type}',${idx},-1)" ${idx === 1 ? 'disabled' : ''} class="w-5 h-3.5 text-[9px] text-muted hover:text-main disabled:opacity-25"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex:0 0 auto"><path d="M5 15l7-7 7 7"/></svg></button>
+            <button onclick="moveTaxonomy('${type}',${idx},1)" ${idx === list.length - 1 ? 'disabled' : ''} class="w-5 h-3.5 text-[9px] text-muted hover:text-main disabled:opacity-25"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex:0 0 auto"><path d="M5 9l7 7 7-7"/></svg></button>
           </div>
           <input type="text" value="${escapeHtml(name)}" onchange="renameTaxonomy('${type}',${idx},this)" class="flex-1 min-w-0 px-2 py-1 rounded-md bg-base text-xs text-main focus:outline-none" />
           <span class="text-[10px] font-mono text-muted w-4 text-right">${count}</span>
-          <button onclick="deleteTaxonomy('${type}',${idx})" class="w-6 h-6 text-muted hover:text-rose-400 text-xs">✕</button>
+          <button onclick="deleteTaxonomy('${type}',${idx})" class="w-6 h-6 text-muted hover:text-rose-400 text-xs"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex:0 0 auto"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         </div>`;
       }).join('')}<div class="flex items-center gap-1 pt-1">
         <input id="${type}AddInput" type="text" placeholder="새 ${taxLabel(type)}" onkeydown="if(event.key==='Enter'){event.preventDefault();addTaxonomy('${type}');}" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-elevated border border-theme text-xs text-main" />
@@ -2996,7 +3019,7 @@
     function renderPromptToolbar() {
       const filtered = getFilteredPrompts();
       const parts = [];
-      if (state.bookmarkOnly) parts.push('★ 즐겨찾기');
+      if (state.bookmarkOnly) parts.push('<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex:0 0 auto"><path d="m12 3.6 2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 17l-5.3 2.8 1.1-5.9L3.5 9.8l5.9-.8z" fill="currentColor"/></svg> 즐겨찾기');
       if (state.category !== '전체') parts.push(state.category);
       if (state.tool !== '전체') parts.push(state.tool);
       if (parts.length === 0) parts.push('전체 프롬프트');
@@ -3043,7 +3066,7 @@
             <div onclick="openDetailModal('${item.id}')" class="group relative aspect-square w-full overflow-hidden bg-[#07090e] flex items-center justify-center cursor-pointer">
               <img src="${thumbSrc}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="this.onerror=null;this.src=ARTWORKS.cyberpunk" class="w-full h-full object-contain group-hover:scale-[1.04] transition duration-[400ms] ease-out" />
               ${isVideo ? `<div class="absolute inset-0 flex items-center justify-center bg-black/25 pointer-events-none"><div class="w-12 h-12 rounded-full bg-black/65 border border-white/25 flex items-center justify-center"><svg class="w-5 h-5 text-white ml-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></div></div><span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-rose-600/90 text-white text-[10px] font-bold">YouTube</span>` : ''}
-              <button onclick="event.stopPropagation(); toggleBookmark('${item.id}')" class="absolute top-2.5 right-2.5 w-8 h-8 rounded-lg bg-black/55 hover:bg-black/80 border border-white/15 flex items-center justify-center text-sm ${item.bookmarked ? 'text-amber-400' : 'text-slate-300'}">${item.bookmarked ? '★' : '☆'}</button>
+              <button onclick="event.stopPropagation(); toggleBookmark('${item.id}')" class="absolute top-2.5 right-2.5 w-8 h-8 rounded-lg bg-black/55 hover:bg-black/80 border border-white/15 flex items-center justify-center text-sm ${item.bookmarked ? 'text-amber-400' : 'text-slate-300'}">${item.bookmarked ? ic('starOn') : ic('star')}</button>
             </div>
             <div class="p-3.5">
               <button onclick="toggleCardDrawer('${item.id}')" class="w-full flex items-center justify-between gap-2 text-left group">
@@ -3207,10 +3230,10 @@
             <div class="flex items-center justify-between gap-2 mb-2">
               <span class="px-2 py-0.5 rounded-md bg-elevated text-sub text-[11px] font-semibold border border-theme">${isVideo ? '영상' : '이미지'}</span>
               <div class="flex items-center gap-1 shrink-0">
-                <button onclick="toggleBookmark('${item.id}', true)" class="w-8 h-8 rounded-lg bg-elevated border border-theme text-sm ${item.bookmarked ? 'text-amber-400' : 'text-sub'}">${item.bookmarked ? '★' : '☆'}</button>
+                <button onclick="toggleBookmark('${item.id}', true)" class="w-8 h-8 rounded-lg bg-elevated border border-theme text-sm ${item.bookmarked ? 'text-amber-400' : 'text-sub'}">${item.bookmarked ? ic('starOn') : ic('star')}</button>
                 <button onclick="openEditorModal('${item.id}')" class="w-8 h-8 rounded-lg bg-elevated border border-theme text-sub hover:text-indigo-400 text-xs">✎</button>
-                <button onclick="openDeleteConfirm('${item.id}')" class="w-8 h-8 rounded-lg bg-elevated border border-theme text-sub hover:text-rose-400 text-xs">🗑</button>
-                <button onclick="closeDetailModal()" class="w-8 h-8 rounded-lg bg-elevated border border-theme text-sub hover:text-rose-400 text-xs">✕</button>
+                <button onclick="openDeleteConfirm('${item.id}')" class="w-8 h-8 rounded-lg bg-elevated border border-theme text-sub hover:text-rose-400 text-xs">${ic('trash')}</button>
+                <button onclick="closeDetailModal()" class="w-8 h-8 rounded-lg bg-elevated border border-theme text-sub hover:text-rose-400 text-xs">${ic('close')}</button>
               </div>
             </div>
             <h2 data-modal-title title="${escapeHtml(item.title)}" class="text-base sm:text-lg font-extrabold text-main leading-tight whitespace-nowrap overflow-hidden text-ellipsis">${escapeHtml(item.title)}</h2>
@@ -3257,7 +3280,7 @@
               <p class="${isNegKo ? 'font-sans' : 'font-mono'} text-xs sm:text-[13px] leading-relaxed text-sub select-all break-words whitespace-pre-wrap">${escapeHtml(shownNeg)}</p>
             </div>` : ''}
 
-          ${item.memo ? `<div class="rounded-xl bg-elevated border border-theme p-4"><div class="text-xs font-bold text-indigo-400 mb-1">💡 설명 및 메모</div><p class="text-xs text-sub leading-relaxed whitespace-pre-wrap">${escapeHtml(item.memo)}</p></div>` : ''}
+          ${item.memo ? `<div class="rounded-xl bg-elevated border border-theme p-4"><div class="text-xs font-bold text-indigo-400 mb-1"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex:0 0 auto"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/></svg> 설명 및 메모</div><p class="text-xs text-sub leading-relaxed whitespace-pre-wrap">${escapeHtml(item.memo)}</p></div>` : ''}
         </div>`;
 
       document.getElementById('detailModalPanel').innerHTML = leftCol + rightCol;
@@ -3294,7 +3317,7 @@
       if (!item) return;
       item.bookmarked = !item.bookmarked; savePrompts(); renderAll();
       if (refreshModal) renderDetailModal();
-      showToast(item.bookmarked ? '즐겨찾기에 추가했습니다 ★' : '즐겨찾기를 해제했습니다.');
+      showToast(item.bookmarked ? '즐겨찾기에 추가했습니다 <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex:0 0 auto"><path d="m12 3.6 2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 17l-5.3 2.8 1.1-5.9L3.5 9.8l5.9-.8z" fill="currentColor"/></svg>' : '즐겨찾기를 해제했습니다.');
     }
     function filterByParam(p) { state.activeParam = p; closeDetailModal(); renderAll(); }
     function clearParamFilter() { state.activeParam = null; renderAll(); }
