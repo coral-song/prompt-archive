@@ -311,6 +311,34 @@
     html:not(.dark) [class*="bg-black/"]{background-color:rgba(20,22,26,.55)!important}
     html:not(.dark) [class*="border-white/"]{border-color:rgba(255,255,255,.35)!important}
     html:not(.dark) .text-muted{color:var(--text-muted)!important}
+
+    /* ===== unslop pass 5 · 타이포 (본문 13~15 / 제목 22·18·15 / 모노 라벨 범위 정리) ===== */
+    :root, html.dark, html:not(.dark) {
+      --type-micro: 11px;
+      --type-label: 12px;
+      --type-body: 13px;
+      --type-lead: 15px;
+      --type-h3: 15px;
+      --type-h2: 18px;
+      --type-h1: 22px;
+    }
+    /* 본문 */
+    .text-xs { font-size: var(--type-body) !important; line-height: 1.6 !important; }
+    .text-\[11px\] { font-size: var(--type-micro) !important; line-height: 1.5 !important; }
+    .text-\[11\.5px\] { font-size: var(--type-label) !important; line-height: 1.55 !important; }
+    .text-\[13px\] { font-size: var(--type-body) !important; line-height: 1.7 !important; }
+    /* 제목 위계 */
+    h1, .text-xl { font-size: var(--type-h1) !important; line-height: 1.28 !important; letter-spacing: -.02em !important; }
+    h2, .text-lg { font-size: var(--type-h2) !important; line-height: 1.35 !important; letter-spacing: -.01em !important; }
+    h3, .text-base { font-size: var(--type-h3) !important; line-height: 1.45 !important; }
+    .text-sm { font-size: 14px !important; line-height: 1.55 !important; }
+    /* 모노 라벨: 코드·수치·배지에만. 일반 라벨은 산세리프 유지 */
+    .font-mono { font-family: 'JetBrains Mono', ui-monospace, monospace !important; }
+    [class*="tracking-wider"], [class*="tracking-widest"] {
+      letter-spacing: .14em !important; text-transform: uppercase; font-size: var(--type-micro) !important;
+    }
+    /* 프롬프트 본문은 모노 13px 고정 */
+    #detailModalPanel p.font-mono, #studyModal p.font-mono { font-size: 13px !important; line-height: 1.75 !important; }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-indigo-500/30">
@@ -505,10 +533,10 @@
             </button>
             <div class="min-w-0">
               <div class="flex items-center gap-2">
-                <h1 id="currentViewTitle" class="text-base sm:text-lg font-extrabold text-main truncate">전체 자료</h1>
+                <h1 id="currentViewTitle" class="text-xl font-extrabold text-main truncate">전체 자료</h1>
                 <span id="currentCountPill" class="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-400 text-xs font-mono font-bold">0</span>
               </div>
-              <p id="currentViewSubtitle" class="text-[11px] text-muted hidden sm:block">카드를 클릭하면 매거진 지그재그 읽기 뷰 팝업이 열립니다.</p>
+              <p id="currentViewSubtitle" class="text-xs text-muted hidden sm:block">카드를 클릭하면 매거진 지그재그 읽기 뷰 팝업이 열립니다.</p>
             </div>
           </div>
 
@@ -2086,7 +2114,7 @@
 
             <!-- 카드 본문 -->
             <div class="p-4 flex-1 flex flex-col gap-2.5">
-              <h3 class="text-sm sm:text-[15px] font-extrabold text-main leading-snug group-hover:text-indigo-400 transition line-clamp-2">${escapeHtml(post.title)}</h3>
+              <h3 class="text-base font-extrabold text-main leading-snug group-hover:text-indigo-400 transition line-clamp-2">${escapeHtml(post.title)}</h3>
               <p class="text-xs text-sub leading-relaxed line-clamp-2">${escapeHtml(post.summary || '')}</p>
 
               ${(post.tags && post.tags.length > 0) ? `
@@ -3113,7 +3141,7 @@
               <button onclick="toggleCardDrawer('${item.id}')" class="w-full flex items-center justify-between gap-2 text-left group">
                 <div class="flex items-center gap-2 min-w-0">
                   <svg class="w-3.5 h-3.5 text-indigo-400 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-90' : ''}" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-                  <h3 class="text-sm font-bold text-main truncate group-hover:text-indigo-400 transition">${escapeHtml(item.title)}</h3>
+                  <h3 class="text-base font-bold text-main leading-snug line-clamp-2 group-hover:text-indigo-400 transition">${escapeHtml(item.title)}</h3>
                 </div>
                 <span class="shrink-0 px-2 py-0.5 rounded-md bg-elevated border border-theme text-[10px] font-mono font-semibold text-sub">${escapeHtml(item.toolBadge || item.tool)}</span>
               </button>
