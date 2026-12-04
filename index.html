@@ -230,19 +230,13 @@
 
         <!-- 카테고리 필터 -->
         <div>
-          <div class="px-1 mb-2 flex items-center justify-between">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-muted">카테고리</span>
-            <button id="categoryEditToggle" onclick="toggleTaxonomyEdit('category')" class="text-[10px] font-semibold px-2 py-0.5 rounded-md border border-theme text-sub hover:text-main hover:border-indigo-500/50 transition">편집</button>
-          </div>
+          <div class="px-1 mb-2 text-[10px] font-bold uppercase tracking-wider text-muted">카테고리</div>
           <nav id="categoryList" class="space-y-0.5"></nav>
         </div>
 
         <!-- AI 툴 필터 -->
         <div>
-          <div class="px-1 mb-2 flex items-center justify-between">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-muted">AI 생성 툴</span>
-            <button id="toolEditToggle" onclick="toggleTaxonomyEdit('tool')" class="text-[10px] font-semibold px-2 py-0.5 rounded-md border border-theme text-sub hover:text-main hover:border-indigo-500/50 transition">편집</button>
-          </div>
+          <div class="px-1 mb-2 text-[10px] font-bold uppercase tracking-wider text-muted">AI 생성 툴</div>
           <div id="toolChips" class="flex flex-wrap gap-1.5"></div>
         </div>
       </div>
@@ -390,11 +384,22 @@
           </div>
           <div>
             <label class="block text-[11px] font-semibold text-sub mb-1">카테고리</label>
-            <select id="formCategory" class="w-full px-3 py-2 rounded-xl bg-elevated border border-theme text-xs text-main focus:outline-none focus:border-indigo-500"></select>
+            <select id="formCategory" class="w-full px-3 py-2 rounded-xl bg-elevated border border-theme text-xs text-main focus:outline-none focus:border-indigo-500">
+              <option value="사이버펑크">사이버펑크</option>
+              <option value="일러스트">일러스트</option>
+              <option value="인물/화보">인물/화보</option>
+              <option value="판타지">판타지</option>
+              <option value="건축/공간">건축/공간</option>
+            </select>
           </div>
           <div>
             <label class="block text-[11px] font-semibold text-sub mb-1">AI 생성 툴</label>
-            <select id="formTool" class="w-full px-3 py-2 rounded-xl bg-elevated border border-theme text-xs text-main focus:outline-none focus:border-indigo-500"></select>
+            <select id="formTool" class="w-full px-3 py-2 rounded-xl bg-elevated border border-theme text-xs text-main focus:outline-none focus:border-indigo-500">
+              <option value="Midjourney">Midjourney</option>
+              <option value="Flux">Flux</option>
+              <option value="Stable Diffusion">Stable Diffusion</option>
+              <option value="Runway">Runway</option>
+            </select>
           </div>
         </div>
 
@@ -753,18 +758,8 @@
 
     const STORAGE_KEY = 'prompt_archive_v2_data';
     const THEME_KEY = 'prompt_archive_v2_theme';
-    const TAXONOMY_KEY = 'prompt_archive_v2_taxonomy';
-    const DEFAULT_CATEGORIES = ['사이버펑크', '일러스트', '인물/화보', '판타지', '건축/공간'];
-    const DEFAULT_TOOLS = ['Midjourney', 'Flux', 'Stable Diffusion', 'Runway'];
-    const TAXONOMY_FALLBACK = { category: '미분류', tool: '기타' };
-    // 첫 번째 항목 '전체'는 필터 전용 (편집 불가)
-    let CATEGORIES = ['전체', ...DEFAULT_CATEGORIES];
-    let TOOLS = ['전체', ...DEFAULT_TOOLS];
-    const BADGE_MAP = { Midjourney: 'MJ', Flux: 'Flux', 'Stable Diffusion': 'SDXL', Runway: 'Runway' };
-    function getToolBadge(tool, isVideo) {
-      const b = BADGE_MAP[tool] || tool;
-      return isVideo ? `${b} · YT` : b;
-    }
+    const CATEGORIES = ['전체', '사이버펑크', '일러스트', '인물/화보', '판타지', '건축/공간'];
+    const TOOLS = ['전체', 'Midjourney', 'Flux', 'Stable Diffusion', 'Runway'];
 
     // =========================================================
     // 3. 상태 관리 (State)
@@ -792,8 +787,7 @@
       lightboxOpen: false,
       lightboxZoomed: false,
       formMediaType: 'image',
-      uploadedDataUrl: '',
-      taxonomyEdit: { category: false, tool: false }
+      uploadedDataUrl: ''
     };
 
     // =========================================================
@@ -1032,176 +1026,6 @@
       saveItems();
     }
 
-    // ---- 카테고리 / AI 툴 목록 (사용자 편집 가능) ----
-    function loadTaxonomy() {
-      try {
-        const raw = localStorage.getItem(TAXONOMY_KEY);
-        if (raw) {
-          const t = JSON.parse(raw);
-          if (Array.isArray(t.categories)) CATEGORIES = ['전체', ...t.categories.filter(c => c && c !== '전체')];
-          if (Array.isArray(t.tools)) TOOLS = ['전체', ...t.tools.filter(c => c && c !== '전체')];
-        }
-      } catch (e) {}
-    }
-
-    function saveTaxonomy() {
-      try {
-        localStorage.setItem(TAXONOMY_KEY, JSON.stringify({ categories: CATEGORIES.slice(1), tools: TOOLS.slice(1) }));
-      } catch (e) {}
-    }
-
-    // 프롬프트에 쓰였지만 목록에 없는 값은 자동으로 목록에 추가
-    function syncTaxonomyWithItems() {
-      let changed = false;
-      items.forEach(i => {
-        if (i.category && !CATEGORIES.includes(i.category)) { CATEGORIES.push(i.category); changed = true; }
-        if (i.tool && !TOOLS.includes(i.tool)) { TOOLS.push(i.tool); changed = true; }
-      });
-      if (CATEGORIES.length === 1) { CATEGORIES.push(TAXONOMY_FALLBACK.category); changed = true; }
-      if (TOOLS.length === 1) { TOOLS.push(TAXONOMY_FALLBACK.tool); changed = true; }
-      if (changed) saveTaxonomy();
-    }
-
-    function taxList(type) { return type === 'category' ? CATEGORIES : TOOLS; }
-    function taxField(type) { return type === 'category' ? 'category' : 'tool'; }
-    function taxLabel(type) { return type === 'category' ? '카테고리' : 'AI 툴'; }
-
-    function toggleTaxonomyEdit(type) {
-      state.taxonomyEdit[type] = !state.taxonomyEdit[type];
-      renderSidebar();
-      if (state.taxonomyEdit[type]) {
-        setTimeout(() => document.getElementById(`${type}AddInput`)?.focus(), 0);
-      }
-    }
-
-    function addTaxonomy(type) {
-      const input = document.getElementById(`${type}AddInput`);
-      const name = (input?.value || '').trim();
-      const list = taxList(type);
-      if (!name) return;
-      if (name === '전체') { showToast("'전체'는 사용할 수 없는 이름입니다."); return; }
-      if (list.includes(name)) { showToast(`이미 있는 ${taxLabel(type)}입니다.`); return; }
-      list.push(name);
-      saveTaxonomy();
-      renderAll();
-      showToast(`${taxLabel(type)} '${name}'이(가) 추가되었습니다.`);
-      setTimeout(() => document.getElementById(`${type}AddInput`)?.focus(), 0);
-    }
-
-    function renameTaxonomy(type, idx, inputEl) {
-      const list = taxList(type);
-      const oldName = list[idx];
-      const newName = (inputEl.value || '').trim();
-      if (!oldName || newName === oldName) { inputEl.value = oldName || ''; return; }
-      if (!newName) { inputEl.value = oldName; showToast('이름을 비워둘 수 없습니다.'); return; }
-      if (newName === '전체' || list.includes(newName)) {
-        inputEl.value = oldName;
-        showToast(newName === '전체' ? "'전체'는 사용할 수 없는 이름입니다." : `이미 있는 ${taxLabel(type)}입니다.`);
-        return;
-      }
-      const field = taxField(type);
-      list[idx] = newName;
-      items.forEach(i => {
-        if (i[field] === oldName) {
-          i[field] = newName;
-          if (type === 'tool') i.toolBadge = getToolBadge(newName, i.mediaType === 'video');
-        }
-      });
-      if (state[field] === oldName) state[field] = newName;
-      saveTaxonomy();
-      saveItems();
-      renderAll();
-      showToast(`'${oldName}' → '${newName}' 이름이 변경되었습니다.`);
-    }
-
-    function moveTaxonomy(type, idx, dir) {
-      const list = taxList(type);
-      const to = idx + dir;
-      if (to < 1 || to >= list.length) return;
-      [list[idx], list[to]] = [list[to], list[idx]];
-      saveTaxonomy();
-      renderSidebar();
-    }
-
-    function deleteTaxonomy(type, idx) {
-      const list = taxList(type);
-      const name = list[idx];
-      if (!name) return;
-      if (list.length <= 2) { showToast(`${taxLabel(type)}는 최소 1개 이상 필요합니다.`); return; }
-      const field = taxField(type);
-      const fallback = TAXONOMY_FALLBACK[type];
-      const used = items.filter(i => i[field] === name).length;
-      if (used > 0 && name === fallback) {
-        showToast(`'${fallback}'에 프롬프트 ${used}개가 있어 삭제할 수 없습니다. 먼저 다른 ${taxLabel(type)}로 옮겨주세요.`);
-        return;
-      }
-      const doDelete = () => {
-        const i = list.indexOf(name);
-        if (i > 0) list.splice(i, 1);
-        if (used > 0) {
-          if (!list.includes(fallback)) list.push(fallback);
-          items.forEach(it => {
-            if (it[field] === name) {
-              it[field] = fallback;
-              if (type === 'tool') it.toolBadge = getToolBadge(fallback, it.mediaType === 'video');
-            }
-          });
-          saveItems();
-        }
-        if (state[field] === name) state[field] = '전체';
-        saveTaxonomy();
-        renderAll();
-        showToast(`${taxLabel(type)} '${name}'이(가) 삭제되었습니다.`);
-      };
-      if (used > 0) {
-        openConfirmModal(`${taxLabel(type)} 삭제`, `'${name}'을(를) 삭제하시겠습니까? 이 ${taxLabel(type)}의 프롬프트 ${used}개는 '${fallback}'(으)로 이동합니다.`, doDelete);
-      } else {
-        doDelete();
-      }
-    }
-
-    function renderTaxonomyEditor(type) {
-      const list = taxList(type);
-      const field = taxField(type);
-      const rows = list.slice(1).map((name, k) => {
-        const idx = k + 1;
-        const count = items.filter(i => i[field] === name).length;
-        return `
-          <div class="flex items-center gap-1 px-1 py-1 rounded-lg bg-elevated border border-theme">
-            <div class="flex flex-col">
-              <button onclick="moveTaxonomy('${type}', ${idx}, -1)" ${idx === 1 ? 'disabled' : ''} class="w-5 h-3.5 text-[9px] leading-none text-muted hover:text-main disabled:opacity-25" title="위로">▲</button>
-              <button onclick="moveTaxonomy('${type}', ${idx}, 1)" ${idx === list.length - 1 ? 'disabled' : ''} class="w-5 h-3.5 text-[9px] leading-none text-muted hover:text-main disabled:opacity-25" title="아래로">▼</button>
-            </div>
-            <input type="text" value="${escapeHtml(name)}" maxlength="30"
-              onchange="renameTaxonomy('${type}', ${idx}, this)"
-              onkeydown="if(event.key==='Enter'){this.blur();}"
-              class="flex-1 min-w-0 px-2 py-1 rounded-md bg-base border border-transparent focus:border-indigo-500 text-xs text-main focus:outline-none" title="클릭해서 이름 수정" />
-            <span class="text-[10px] font-mono text-muted w-5 text-right">${count}</span>
-            <button onclick="deleteTaxonomy('${type}', ${idx})" class="w-6 h-6 rounded-md text-muted hover:text-rose-400 hover:bg-rose-500/10 text-xs" title="삭제">✕</button>
-          </div>`;
-      }).join('');
-      return `
-        <div class="space-y-1">
-          ${rows}
-          <div class="flex items-center gap-1 pt-1">
-            <input id="${type}AddInput" type="text" maxlength="30" placeholder="새 ${taxLabel(type)} 이름"
-              onkeydown="if(event.key==='Enter'){event.preventDefault();addTaxonomy('${type}');}"
-              class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-elevated border border-theme text-xs text-main placeholder:text-muted focus:outline-none focus:border-indigo-500" />
-            <button onclick="addTaxonomy('${type}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-bold">추가</button>
-          </div>
-          <p class="px-1 text-[10px] text-muted leading-relaxed">이름을 바꾸면 해당 프롬프트에도 반영됩니다.</p>
-        </div>`;
-    }
-
-    function populateFormSelects() {
-      const fill = (id, list) => {
-        document.getElementById(id).innerHTML = list.slice(1)
-          .map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
-      };
-      fill('formCategory', CATEGORIES);
-      fill('formTool', TOOLS);
-    }
-
     function saveItems() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
@@ -1354,18 +1178,7 @@
           : 'bg-elevated border-theme text-sub hover:text-main'
       }`;
 
-      ['category', 'tool'].forEach(type => {
-        const btn = document.getElementById(`${type}EditToggle`);
-        const on = state.taxonomyEdit[type];
-        btn.textContent = on ? '완료' : '편집';
-        btn.className = `text-[10px] font-semibold px-2 py-0.5 rounded-md border transition ${
-          on ? 'bg-indigo-500 text-white border-indigo-500' : 'border-theme text-sub hover:text-main hover:border-indigo-500/50'
-        }`;
-      });
-
-      if (state.taxonomyEdit.category) {
-        document.getElementById('categoryList').innerHTML = renderTaxonomyEditor('category');
-      } else document.getElementById('categoryList').innerHTML = CATEGORIES.map(cat => {
+      document.getElementById('categoryList').innerHTML = CATEGORIES.map(cat => {
         const count = cat === '전체' ? items.length : items.filter(i => i.category === cat).length;
         const active = state.category === cat;
         return `
@@ -1380,11 +1193,7 @@
         `;
       }).join('');
 
-      const toolBox = document.getElementById('toolChips');
-      toolBox.className = state.taxonomyEdit.tool ? 'block' : 'flex flex-wrap gap-1.5';
-      if (state.taxonomyEdit.tool) {
-        toolBox.innerHTML = renderTaxonomyEditor('tool');
-      } else toolBox.innerHTML = TOOLS.map(tool => {
+      document.getElementById('toolChips').innerHTML = TOOLS.map(tool => {
         const active = state.tool === tool;
         return `
           <button data-tool="${escapeHtml(tool)}" onclick="setTool(this.dataset.tool)" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${
@@ -1459,13 +1268,13 @@
         return `
           <article class="bg-surface border border-theme rounded-2xl overflow-hidden card-shadow hover:border-indigo-500/45 transition flex flex-col">
             <!-- 상단 썸네일 (클릭 시 2단 상세 팝업) -->
-            <div onclick="openDetailModal('${item.id}')" class="group relative aspect-[4/3] w-full overflow-hidden bg-code cursor-pointer">
+            <div onclick="openDetailModal('${item.id}')" class="group relative aspect-[4/3] w-full overflow-hidden bg-[#07090e] p-1.5 flex items-center justify-center cursor-pointer">
               <img
                 src="${thumbSrc}"
                 alt="${escapeHtml(item.title)}"
                 loading="lazy"
                 onerror="this.src='${ARTWORKS.cyberpunk}'"
-                class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                class="max-w-full max-h-full w-auto h-auto object-contain group-hover:scale-[1.02] transition duration-300"
               />
 
               <!-- 좌측 상단 배지 -->
@@ -1830,8 +1639,8 @@
         </div>
       ` : `
         <div class="w-full lg:w-[52%] bg-[#07090e] border-b lg:border-b-0 lg:border-r border-theme flex flex-col justify-between p-4 sm:p-5">
-          <div onclick="openZoomLightbox('${item.id}')" class="group relative flex-1 min-h-[240px] max-h-[68vh] rounded-xl overflow-hidden flex items-center justify-center bg-[#05070b] cursor-zoom-in">
-            <img src="${item.imageUrl || ARTWORKS.cyberpunk}" alt="${escapeHtml(item.title)}" class="max-w-full max-h-full object-contain select-none group-hover:scale-[1.02] transition duration-300" />
+          <div onclick="openZoomLightbox('${item.id}')" class="group relative aspect-[4/3] w-full rounded-xl overflow-hidden flex items-center justify-center bg-[#05070b] p-2 cursor-zoom-in">
+            <img src="${item.imageUrl || ARTWORKS.cyberpunk}" alt="${escapeHtml(item.title)}" class="max-w-full max-h-full w-auto h-auto object-contain select-none group-hover:scale-[1.02] transition duration-300" />
             <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md text-[11px] font-mono text-slate-200 border border-white/10">${escapeHtml(item.aspectRatio || '4:3')}</span>
             <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md text-[11px] font-semibold text-white/90 border border-white/10 opacity-0 group-hover:opacity-100 transition">클릭하여 크게 보기 🔍</span>
           </div>
@@ -2146,7 +1955,6 @@
     function openEditorModal(editId = null) {
       closeDetailModal();
       document.getElementById('promptForm').reset();
-      populateFormSelects();
       state.uploadedDataUrl = '';
       document.getElementById('uploadPreviewWrap').classList.add('hidden');
 
@@ -2157,8 +1965,8 @@
         document.getElementById('editId').value = item.id;
         setFormMediaType(item.mediaType || 'image');
         document.getElementById('formTitle').value = item.title;
-        document.getElementById('formCategory').value = CATEGORIES.includes(item.category) ? item.category : CATEGORIES[1];
-        document.getElementById('formTool').value = TOOLS.includes(item.tool) ? item.tool : TOOLS[1];
+        document.getElementById('formCategory').value = CATEGORIES.includes(item.category) ? item.category : '사이버펑크';
+        document.getElementById('formTool').value = TOOLS.includes(item.tool) ? item.tool : 'Midjourney';
         document.getElementById('formPrompt').value = item.prompt;
         document.getElementById('formPromptKo').value = item.promptKo || '';
         document.getElementById('formNegative').value = item.negative || '';
@@ -2276,6 +2084,7 @@
         ? (ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : ARTWORKS.videoRunway)
         : (externalUrl || state.uploadedDataUrl || ARTWORKS.cyberpunk);
 
+      const badgeMap = { Midjourney: 'MJ', Flux: 'Flux', 'Stable Diffusion': 'SDXL', Runway: 'Runway' };
 
       if (editId) {
         const target = items.find(i => i.id === editId);
@@ -2283,7 +2092,7 @@
           const promptChanged = target.prompt !== prompt;
           Object.assign(target, {
             title, category, tool,
-            toolBadge: getToolBadge(tool, isVideo),
+            toolBadge: isVideo ? `${badgeMap[tool] || tool} · YT` : (badgeMap[tool] || tool),
             mediaType: state.formMediaType,
             imageUrl: finalImg,
             youtubeId: ytId,
@@ -2299,7 +2108,7 @@
         items.unshift({
           id: 'p-' + Date.now(),
           title, category, tool,
-          toolBadge: getToolBadge(tool, isVideo),
+          toolBadge: isVideo ? `${badgeMap[tool] || tool} · YT` : (badgeMap[tool] || tool),
           mediaType: state.formMediaType,
           aspectRatio: isVideo ? '16:9' : '4:3',
           imageUrl: finalImg,
@@ -2358,15 +2167,13 @@
       openConfirmModal('초기 샘플 복원', '현재 저장된 프롬프트 목록을 초기 6개 샘플 데이터로 되돌리시겠습니까?', () => {
         items = JSON.parse(JSON.stringify(SAMPLE_DATA));
         saveItems();
-        syncTaxonomyWithItems();
         resetAllFilters();
         showToast('초기 샘플 데이터가 복원되었습니다.');
       });
     }
 
     function exportJSON() {
-      const payload = { version: 2, categories: CATEGORIES.slice(1), tools: TOOLS.slice(1), items };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(items, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -2383,17 +2190,9 @@
       reader.onload = (ev) => {
         try {
           const parsed = JSON.parse(ev.target.result);
-          // 구버전(배열) / 신버전({categories, tools, items}) 모두 지원
-          const list = Array.isArray(parsed) ? parsed : parsed?.items;
-          if (!Array.isArray(list)) throw new Error('Invalid JSON');
-          if (!Array.isArray(parsed)) {
-            if (Array.isArray(parsed.categories)) CATEGORIES = ['전체', ...parsed.categories.filter(c => c && c !== '전체')];
-            if (Array.isArray(parsed.tools)) TOOLS = ['전체', ...parsed.tools.filter(c => c && c !== '전체')];
-            saveTaxonomy();
-          }
-          items = list;
+          if (!Array.isArray(parsed)) throw new Error('Invalid JSON');
+          items = parsed;
           saveItems();
-          syncTaxonomyWithItems();
           resetAllFilters();
           showToast(`${items.length}개의 프롬프트를 불러왔습니다.`);
         } catch (err) {
@@ -2426,9 +2225,7 @@
     // 앱 시작
     window.onload = () => {
       initTheme();
-      loadTaxonomy();
       loadItems();
-      syncTaxonomyWithItems();
       renderAll();
     };
   </script>
