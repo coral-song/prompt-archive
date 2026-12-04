@@ -501,6 +501,94 @@
     #studyModalProgressBar { border-radius: 0 !important; }
     #studyModalPanel .h-\[3px\], #studyModalPanel [class*="h-[3px]"] { background: var(--border-color) !important; }
 </style>
+<style>
+    /* ===== 공부 자료 · 리더 토글 & 블록 편집 톤 ===== */
+    /* 읽기/편집 토글: 배지 규칙과 동일 (모노 11 / radius 4 / 1px) */
+    #studyTabRead, #studyTabEdit {
+      font-family: 'JetBrains Mono', monospace !important;
+      font-size: 11px !important; letter-spacing: .04em !important;
+      border: 1px solid var(--border-color) !important; border-radius: 4px !important;
+      padding: 5px 9px !important; background: transparent !important; color: var(--text-secondary) !important;
+    }
+    #studyTabRead.bg-indigo-500, #studyTabEdit.bg-indigo-500,
+    #studyTabRead[class*="bg-indigo"], #studyTabEdit[class*="bg-indigo"] {
+      background: var(--acc-tint) !important; color: var(--acc-text) !important; border-color: var(--acc-border) !important;
+    }
+
+    /* 블록 편집 */
+    #studyModalBody[data-mode="edit"] { padding: 20px 24px 28px !important; }
+    #studyModalBody[data-mode="edit"] input,
+    #studyModalBody[data-mode="edit"] textarea,
+    #studyModalBody[data-mode="edit"] select {
+      background: var(--bg-elevated) !important; border: 1px solid var(--border-color) !important;
+      border-radius: 6px !important; font-size: 13px !important; color: var(--text-primary) !important;
+      padding: 8px 10px !important;
+    }
+    #studyModalBody[data-mode="edit"] input:focus,
+    #studyModalBody[data-mode="edit"] textarea:focus,
+    #studyModalBody[data-mode="edit"] select:focus {
+      border-color: var(--acc-border) !important; box-shadow: none !important; outline: none !important;
+    }
+    #studyModalBody[data-mode="edit"] input::placeholder,
+    #studyModalBody[data-mode="edit"] textarea::placeholder { color: var(--text-muted) !important; }
+
+    /* 라벨·도움말 */
+    #studyModalBody[data-mode="edit"] label,
+    #studyModalBody[data-mode="edit"] .text-\[11px\] {
+      font-size: 11px !important; font-weight: 600 !important; letter-spacing: .02em;
+      color: var(--text-secondary) !important;
+    }
+
+    /* 블록 카드 */
+    #studyModalBody[data-mode="edit"] > div > div,
+    #studyModalBody[data-mode="edit"] [class*="rounded-2xl"] {
+      border-radius: 10px !important;
+    }
+    #studyModalBody[data-mode="edit"] [class*="border-indigo-500"] { border-color: var(--border-color) !important; }
+    #studyModalBody[data-mode="edit"] .aspect-\[4\/3\] { border-color: var(--border-color) !important; border-radius: 6px !important; }
+
+    /* 블록 추가 버튼: 무채색 통일 */
+    #studyModalBody[data-mode="edit"] [class*="border-emerald"],
+    #studyModalBody[data-mode="edit"] [class*="border-amber"],
+    #studyModalBody[data-mode="edit"] [class*="border-sky"] {
+      border-color: var(--border-color) !important; color: var(--text-secondary) !important;
+      background: transparent !important; border-radius: 6px !important;
+    }
+    #studyModalBody[data-mode="edit"] [class*="border-emerald"]:hover,
+    #studyModalBody[data-mode="edit"] [class*="border-amber"]:hover,
+    #studyModalBody[data-mode="edit"] [class*="border-sky"]:hover {
+      border-color: var(--acc-border) !important; color: var(--acc-text) !important;
+    }
+
+    /* 카드 태그 오버플로 칩 */
+    #studyGrid article [class*="rounded-full"] + span { letter-spacing: .02em; }
+</style>
+<style>
+    /* 블록 편집 마무리 보정 */
+    #studyModalBody[data-mode="edit"] { padding-bottom: 120px !important; }
+    #studyModalBody[data-mode="edit"] textarea { line-height: 1.65 !important; }
+    #studyModalBody[data-mode="edit"] [class*="text-emerald"],
+    #studyModalBody[data-mode="edit"] [class*="text-amber"],
+    #studyModalBody[data-mode="edit"] [class*="text-sky"],
+    #studyModalBody[data-mode="edit"] [class*="text-indigo"] { color: var(--text-secondary) !important; }
+    #studyModalBody[data-mode="edit"] button:hover { border-color: var(--acc-border) !important; color: var(--acc-text) !important; }
+    #studyModalBody[data-mode="edit"] [class*="border-dashed"] {
+      border-color: var(--border-color) !important; background: transparent !important;
+    }
+</style>
+<style>
+    /* 편집 모드 마지막 보정: 떠 있는 툴바 고정 해제 + 잔여 색 제거 */
+    #studyModalBody[data-mode="edit"] [class*="sticky"] { position: static !important; }
+    #studyModalBody[data-mode="edit"] [class*="bg-violet"],
+    #studyModalBody[data-mode="edit"] [class*="text-violet"],
+    #studyModalBody[data-mode="edit"] [class*="border-violet"],
+    #studyModalBody[data-mode="edit"] [class*="bg-purple"],
+    #studyModalBody[data-mode="edit"] [class*="text-purple"],
+    #studyModalBody[data-mode="edit"] [class*="border-purple"] {
+      background: transparent !important; color: var(--text-secondary) !important; border-color: var(--border-color) !important;
+    }
+    #studyModalBody[data-mode="edit"] { scroll-padding-bottom: 24px; }
+</style>
 </head>
 <body class="min-h-screen antialiased selection:bg-indigo-500/30">
 
@@ -2285,9 +2373,9 @@
 
               ${(post.tags && post.tags.length > 0) ? `
                 <div class="flex flex-wrap gap-1 pt-0.5">
-                  ${post.tags.slice(0, 4).map(t => `
+                  ${post.tags.slice(0, 3).map(t => `
                     <button data-tag="${escapeHtml(t)}" onclick="event.stopPropagation(); filterStudyByTag(this.dataset.tag)" class="px-2 py-0.5 rounded-full bg-elevated hover:bg-sky-500/15 border border-theme hover:border-sky-500/35 text-[10px] font-semibold text-sky-400 transition">#${escapeHtml(t)}</button>
-                  `).join('')}
+                  `).join('')}${post.tags.length > 3 ? `<span class="px-2 py-0.5 rounded-full border border-theme text-[11px] text-sub font-mono">+${post.tags.length - 3}</span>` : ''}
                 </div>
               ` : ''}
 
@@ -2798,6 +2886,7 @@
 
     function renderStudyBlockEditor(container) {
       container.onscroll = null;
+      container.dataset.mode = 'edit';
       const d = state.studyDraft;
       if (!d) return;
 
