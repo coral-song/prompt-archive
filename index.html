@@ -423,6 +423,36 @@
     }
 
 </style>
+<style>
+    /* ===== unslop pass 8 · 모션 (120~180ms 통일 · 행/버튼 hover만 · 모달 페이드) ===== */
+    /* 1) 기본 모션 전부 제거 */
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+
+    /* 2) 남기는 모션: 색·테두리 변화 150ms */
+    button, a, input, textarea, select, summary,
+    .list-row, #promptGrid > article, .badge, [class*="rounded"] {
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease !important;
+    }
+
+    /* 3) 모달·토스트·드로어: 180ms */
+    .modal-backdrop { transition: opacity 180ms ease !important; }
+    .modal-panel { transition: transform 180ms cubic-bezier(.16,1,.3,1), opacity 180ms ease !important; }
+    .toast-box { transition: transform 180ms cubic-bezier(.16,1,.3,1), opacity 180ms ease !important; }
+    .toggle-drawer { transition: grid-template-rows 180ms cubic-bezier(.16,1,.3,1) !important; }
+    .lightbox-img { transition: transform 180ms cubic-bezier(.16,1,.3,1) !important; }
+
+    /* 4) 이미지 확대 모션 제거 (행/버튼 hover만 유지) */
+    #promptGrid article img, .list-row img, .card-shadow img { transform: none !important; transition: none !important; }
+    #promptGrid article:hover img, .list-row:hover img { transform: none !important; }
+
+    /* 5) 로딩 스피너만 애니메이션 허용 */
+    .animate-spin, .animate-spin-fast { animation: spin .75s linear infinite !important; }
+
+    /* 6) 접근성: 모션 최소화 설정 존중 */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+</style>
 </head>
 <body class="min-h-screen antialiased selection:bg-indigo-500/30">
 
