@@ -763,6 +763,9 @@
           </label>
         </div>
 
+        <button onclick="recoverFromLegacy()" class="w-full py-1.5 rounded-lg bg-elevated border border-theme text-[11px] font-semibold text-sub hover:text-indigo-400 transition-colors text-center">
+          예전 데이터 불러오기
+        </button>
         <button onclick="openResetConfirm()" class="w-full py-1 text-[10px] text-muted hover:text-main transition text-center">
           초기 샘플 복원
         </button>
@@ -1848,6 +1851,46 @@
     // =========================================================
     // 5-1. 로컬 스토리지 저장 & 유틸리티
     // =========================================================
+    // 예전(v2) 저장소에서 프롬프트/이미지 복구: localStorage 전체를 훑어 항목을 병합
+    function recoverFromLegacy() {
+      const seen = new Set(items.map(i => (i.title || '') + '|' + (i.prompt || '').slice(0, 40)));
+      const found = [];
+      const scanned = [];
+      for (let k = 0; k < localStorage.length; k++) {
+        const key = localStorage.key(k);
+        if (!key || key.indexOf('prompt_archive') === -1) continue;
+        if (key === STORAGE_KEYS.prompts || key === STORAGE_KEYS.studyPosts) continue;
+        let parsed = null;
+        try { parsed = JSON.parse(localStorage.getItem(key)); } catch (e) { continue; }
+        const arr = Array.isArray(parsed) ? parsed : (parsed && (parsed.items || parsed.prompts) ? (parsed.items || parsed.prompts) : null);
+        if (!Array.isArray(arr)) continue;
+        let hit = 0;
+        arr.forEach(entry => {
+          if (!entry || typeof entry !== 'object') return;
+          const title = (entry.title || '').trim();
+          const prompt = (entry.prompt || '').trim();
+          if (!title && !prompt) return;
+          const sig = title + '|' + prompt.slice(0, 40);
+          if (seen.has(sig)) return;
+          if (entry.kind === 'study' || isStudyEntry(entry)) return;
+          seen.add(sig);
+          found.push({ kind: 'prompt', ...entry });
+          hit++;
+        });
+        scanned.push(key.replace('prompt_archive_', '') + ':' + hit);
+      }
+
+      if (found.length === 0) {
+        showToast('이 브라우저에는 복구할 예전 데이터가 없습니다 (' + (scanned.join(', ') || '키 없음') + ')');
+        return;
+      }
+      items = found.concat(items);
+      savePrompts();
+      syncAllTaxonomies && syncAllTaxonomies();
+      renderAll();
+      showToast('예전 데이터 ' + found.length + '개를 불러왔습니다');
+    }
+
     function savePrompts() {
       try { localStorage.setItem(STORAGE_KEYS.prompts, JSON.stringify(items)); }
       catch (e) { showToast('저장 용량이 부족합니다. data.json 백업을 권장합니다.'); }
