@@ -205,6 +205,57 @@
     .text-\[10\.5px\]{font-size:11px!important;line-height:1.45!important}
     .text-\[11px\]{font-size:12px!important;line-height:1.5!important}
     .text-\[11\.5px\]{font-size:12px!important;line-height:1.5!important}
+
+    /* ===== unslop pass 2 · 색 통일 (액센트 1색: #4ec9a8) =====
+       원칙: 무채색 바탕 + 액센트 1색. 인디고/바이올렛 제거. 그림자·블러 제거. */
+    :root, .dark {
+      --accent: #4ec9a8;
+      --accent-soft: rgba(78, 201, 168, .12);
+      --shadow-card: none;
+      --state-warn: #c8964a;
+      --state-danger: #c2565a;
+    }
+
+    /* 액센트 면: 진한 그린 바탕 + 밝은 텍스트 (대비 확보) */
+    .bg-indigo-500, .bg-indigo-600 { background-color: #1b5c4c !important; color: #d6f7ec !important; border: 1px solid rgba(78,201,168,.38) !important; }
+    .hover\:bg-indigo-600:hover, .bg-indigo-500:hover { background-color: #22715e !important; }
+    .bg-indigo-500\/15, .bg-indigo-500\/20, .bg-indigo-500\/25, .bg-indigo-500\/12 { background-color: rgba(78,201,168,.10) !important; }
+
+    /* 액센트 글자·테두리 */
+    .text-indigo-400, .hover\:text-indigo-400:hover, .text-indigo-300 { color: #6fd6bc !important; }
+    [class*="border-indigo-500"] { border-color: rgba(78,201,168,.30) !important; }
+    [class*="ring-indigo-500"] { --tw-ring-color: rgba(78,201,168,.45) !important; }
+    [class*="focus:border-indigo-500"]:focus { border-color: rgba(78,201,168,.55) !important; }
+    input:focus, textarea:focus, select:focus { border-color: rgba(78,201,168,.55) !important; }
+
+    /* 보조 상태색: 한 단계로 축소 */
+    [class*="text-emerald-"], [class*="bg-emerald-"], [class*="border-emerald-"] { color: #6fd6bc !important; }
+    [class*="bg-emerald-"] { background-color: rgba(78,201,168,.12) !important; }
+    [class*="border-emerald-"] { border-color: rgba(78,201,168,.32) !important; }
+    [class*="text-amber-"], [class*="bg-amber-"] { color: #c8964a !important; }
+    [class*="bg-amber-"] { background-color: rgba(200,150,74,.12) !important; }
+    [class*="border-amber-"] { border-color: rgba(200,150,74,.32) !important; }
+    [class*="text-rose-"], [class*="hover:text-rose-"]:hover { color: #c2565a !important; }
+    [class*="bg-rose-"] { background-color: rgba(194,86,90,.14) !important; color: #f0d7d8 !important; }
+    [class*="border-rose-"] { border-color: rgba(194,86,90,.32) !important; }
+    /* 태그(sky)는 중립으로 */
+    [class*="text-sky-"] { color: var(--text-secondary) !important; }
+    [class*="bg-sky-"] { background-color: transparent !important; }
+    [class*="border-sky-"] { border-color: var(--border-color) !important; }
+
+
+    .bg-rose-600, .bg-rose-500 { background-color: #8e2f34 !important; color: #ffe0e1 !important; border: 1px solid rgba(194,86,90,.45) !important; }
+    /* 그림자 제거: 경계선으로 대체 */
+    .shadow, .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl, .shadow-2xl { box-shadow: none !important; }
+    [class*="shadow-indigo"] { box-shadow: none !important; }
+    .card-shadow { box-shadow: none !important; }
+
+    /* 블러 최소화: 모달 배경만 유지 */
+    [class*="backdrop-blur"] { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    #detailModal, #studyModal { backdrop-filter: blur(6px) !important; -webkit-backdrop-filter: blur(6px) !important; }
+
+    /* 그라데이션 → 단색 */
+    .bg-gradient-to-br, .bg-gradient-to-r, .bg-gradient-to-t { background-image: none !important; }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-indigo-500/30">
