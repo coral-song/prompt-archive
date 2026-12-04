@@ -1475,7 +1475,7 @@
                 alt="${escapeHtml(item.title)}"
                 loading="lazy"
                 onerror="this.src='${ARTWORKS.cyberpunk}'"
-                class="w-full h-full object-contain group-hover:scale-[1.02] transition duration-300"
+                class="w-full h-full object-contain group-hover:scale-[1.04] transition duration-[400ms] ease-out"
               />
 
               <!-- 좌측 상단 배지 -->
@@ -1496,11 +1496,6 @@
                 class="absolute top-2.5 right-2.5 w-8 h-8 rounded-lg bg-black/55 hover:bg-black/80 backdrop-blur-md border border-white/15 flex items-center justify-center text-sm transition ${item.bookmarked ? 'text-amber-400' : 'text-slate-300 hover:text-amber-300'}"
               >${item.bookmarked ? '★' : '☆'}</button>
 
-              <!-- 하단 호버 힌트 -->
-              <div class="absolute inset-x-0 bottom-0 px-3 py-2 bg-gradient-to-t from-black/80 via-black/35 to-transparent opacity-0 group-hover:opacity-100 transition flex items-center justify-between">
-                <span class="text-[11px] font-semibold text-white/95">상세 팝업 열기 ↗</span>
-                ${item.promptKo ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 text-[10px] font-bold">KO 번역됨</span>` : ''}
-              </div>
             </div>
 
             <!-- 하단 #4 인라인 토글 바 -->
