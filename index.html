@@ -1505,7 +1505,7 @@
                   <svg class="w-3.5 h-3.5 text-indigo-400 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-90' : ''}" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
                   <h3 class="text-sm font-bold text-main truncate group-hover:text-indigo-400 transition">${escapeHtml(item.title)}</h3>
                 </div>
-                <span class="shrink-0 px-2 py-0.5 rounded-md bg-elevated border border-theme text-[10px] font-mono font-semibold text-sub">${escapeHtml(item.toolBadge || item.tool)}</span>
+                <span class="shrink-0 px-2 py-0.5 rounded-md bg-elevated border border-theme text-[10px] font-semibold text-sub">${escapeHtml(item.category || '미분류')}</span>
               </button>
 
               <!-- 인라인 확장 프롬프트 프리뷰 -->
