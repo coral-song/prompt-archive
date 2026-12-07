@@ -631,15 +631,39 @@
       <!-- 사이드바 스크롤 영역 -->
       <div class="flex-1 overflow-y-auto px-3.5 py-4 space-y-5">
         <!-- 모드 전환 탭: [프롬프트] | [공부 자료] -->
-        <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-elevated border border-theme">
+        <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-elevated border border-theme">
           <button id="modeTabPrompt" onclick="setAppMode('prompt')" class="py-1.5 px-2 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1.5">
             <span>프롬프트</span>
             <span id="modeTabPromptCount" class="px-1.5 py-0.2 rounded-md text-[10px] font-mono bg-black/20">0</span>
           </button>
           <button id="modeTabStudy" onclick="setAppMode('study')" class="py-1.5 px-2 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1.5">
-            <span>공부 자료</span>
+            <span>공부</span>
             <span id="modeTabStudyCount" class="px-1.5 py-0.2 rounded-md text-[10px] font-mono bg-black/20">0</span>
           </button>
+          <button id="modeTabLinks" onclick="setAppMode('links')" class="py-1.5 px-2 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1.5">
+            <span>링크</span>
+            <span id="modeTabLinksCount" class="px-1.5 py-0.2 rounded-md text-[10px] font-mono bg-black/20">0</span>
+          </button>
+        </div>
+
+        <!-- 링크 모드 사이드바 -->
+        <div id="linkPane" class="hidden space-y-4">
+          <input id="linkSearch" type="text" oninput="state.linkSearch=this.value;renderLinkGrid()" placeholder="제목·주소·메모·태그 검색" class="w-full px-3 py-2 rounded-xl bg-elevated border border-theme text-xs text-main placeholder:text-muted focus:outline-none" />
+          <div>
+            <div class="px-1 mb-2 text-[11px] font-bold uppercase tracking-[.14em] text-muted">폴더</div>
+            <nav id="linkFolderList" class="space-y-0.5"></nav>
+          </div>
+          <div>
+            <div class="px-1 mb-2 text-[11px] font-bold uppercase tracking-[.14em] text-muted">태그</div>
+            <div id="linkTagList" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div class="space-y-1.5">
+            <button onclick="openLinkEditor()" class="w-full py-2 rounded-lg bg-indigo-500 text-white text-xs font-bold transition-colors">링크 추가</button>
+            <label class="cursor-pointer w-full py-1.5 rounded-lg bg-elevated border border-theme text-[11px] font-semibold text-sub hover:text-main flex items-center justify-center transition-colors">
+              북마크 HTML 가져오기
+              <input type="file" accept=".html,.htm" onchange="importBookmarks(event)" class="hidden" />
+            </label>
+          </div>
         </div>
 
         <!-- =========================================
@@ -833,7 +857,8 @@
 
       <!-- 메인 그리드 -->
       <main class="flex-1 p-4 sm:p-6">
-        <div id="studyGrid" class="grid items-start gap-5 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3"></div>
+        <div id="linkGrid" class="hidden grid items-start gap-2 grid-cols-1"></div>
+      <div id="studyGrid" class="grid items-start gap-5 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3"></div>
         <div id="promptGrid" class="hidden grid items-start gap-5 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3"></div>
       </main>
     </div>
@@ -1003,7 +1028,46 @@
   <!-- =========================================================
        7. 커스텀 확인 다이얼로그 (alert/confirm 미사용)
        ========================================================= -->
-  <div id="confirmModal" onclick="if(event.target.id==='confirmModal') closeConfirmModal()" class="modal-backdrop fixed inset-0 z-[65] bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="linkModal" onclick="if(event.target.id==='linkModal') closeLinkEditor()" class="modal-backdrop fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="modal-panel w-full max-w-lg bg-surface border border-theme rounded-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-theme flex items-center justify-between">
+        <h2 id="linkModalTitle" class="text-base font-extrabold text-main">링크 추가</h2>
+        <button onclick="closeLinkEditor()" class="w-8 h-8 rounded-lg bg-elevated border border-theme text-sub hover:text-rose-400 flex items-center justify-center text-xs transition-colors">✕</button>
+      </div>
+      <form id="linkForm" onsubmit="saveLink(event)" class="p-5 space-y-3">
+        <input type="hidden" id="linkEditId" />
+        <div>
+          <label class="block text-[11px] font-semibold text-sub mb-1">제목 *</label>
+          <input id="linkTitle" required placeholder="예: Tailwind CSS 문서" class="w-full px-3 py-2 rounded-xl bg-elevated border border-theme text-xs text-main focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-sub mb-1">주소 *</label>
+          <input id="linkUrl" required placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-elevated border border-theme font-mono text-xs text-main focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-sub mb-1">폴더</label>
+            <input id="linkFolder" list="linkFolderOptions" placeholder="미분류" class="w-full px-3 py-2 rounded-xl bg-elevated border border-theme text-xs text-main focus:outline-none" />
+            <datalist id="linkFolderOptions"></datalist>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-sub mb-1">태그</label>
+            <input id="linkTags" placeholder="디자인, 문서, 참고" class="w-full px-3 py-2 rounded-xl bg-elevated border border-theme text-xs text-main focus:outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-sub mb-1">메모</label>
+          <textarea id="linkMemo" rows="3" placeholder="왜 저장했는지, 어디에 쓸지" class="w-full px-3 py-2 rounded-xl bg-elevated border border-theme text-xs text-main resize-y focus:outline-none"></textarea>
+        </div>
+        <div class="pt-2 flex justify-end gap-2 border-t border-theme">
+          <button type="button" onclick="closeLinkEditor()" class="px-4 py-2 rounded-xl bg-elevated border border-theme text-xs font-semibold text-sub transition-colors">취소</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-500 text-white text-xs font-bold transition-colors">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+<div id="confirmModal" onclick="if(event.target.id==='confirmModal') closeConfirmModal()" class="modal-backdrop fixed inset-0 z-[65] bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="modal-panel w-full max-w-sm bg-surface border border-theme rounded-2xl p-5 shadow-2xl space-y-4">
       <h3 id="confirmTitle" class="text-sm font-extrabold text-main">확인</h3>
       <p id="confirmMessage" class="text-xs text-sub leading-relaxed"></p>
@@ -1525,7 +1589,8 @@
       taxonomy: 'prompt_archive_v3_taxonomy',
       studyPosts: 'prompt_archive_v3_study_posts',
       studyFolders: 'prompt_archive_v3_study_folders',
-      theme: 'prompt_archive_v3_theme'
+      theme: 'prompt_archive_v3_theme',
+      links: 'prompt_archive_v3_links'
     };
 
     const KNOWN_STUDY_TITLES = new Set([
@@ -1696,6 +1761,13 @@
 
       return { prompts: cleanPrompts, studies: cleanStudies };
     }
+
+    function loadLinks() {
+      try { state.links = JSON.parse(localStorage.getItem(STORAGE_KEYS.links) || '[]') || []; }
+      catch (e) { state.links = []; }
+      if (!Array.isArray(state.links)) state.links = [];
+    }
+    function saveLinks() { try { localStorage.setItem(STORAGE_KEYS.links, JSON.stringify(state.links)); } catch (e) {} }
 
     function loadAllData() {
       let rawPrompts = null;
@@ -2190,6 +2262,7 @@
 
     function handleSidebarPrimaryAdd() {
       if (state.appMode === 'study') openNewStudyPost();
+      else if (state.appMode === 'links') openLinkEditor();
       else openEditorModal();
     }
 
@@ -2203,22 +2276,200 @@
       document.getElementById('mobileSidebarBackdrop').classList.toggle('hidden', !open);
     }
 
+    // =========================================================
+    // 링크 모드: 폴더 · 태그 · 즐겨찾기 · 북마크 HTML 가져오기
+    // =========================================================
+    function linkFolders() {
+      const set = new Set((state.links || []).map(l => (l.folder || '미분류')));
+      return [...set].sort((a, b) => a.localeCompare(b, 'ko'));
+    }
+
+    function filteredLinks() {
+      const q = (state.linkSearch || '').trim().toLowerCase();
+      return (state.links || [])
+        .filter(l => !state.linkFolder || state.linkFolder === '전체' || (l.folder || '미분류') === state.linkFolder)
+        .filter(l => !state.linkTag || (l.tags || []).includes(state.linkTag))
+        .filter(l => !q || [l.title, l.url, l.memo, (l.tags || []).join(' '), l.folder].join(' ').toLowerCase().includes(q))
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    }
+
+    function hostOf(url) {
+      try { return new URL(url).hostname.replace('www.', ''); } catch (e) { return url.replace(/^https?:\/\//, '').split('/')[0]; }
+    }
+
+    function renderLinkPane() {
+      const folders = linkFolders();
+      const all = state.links || [];
+      document.getElementById('linkFolderList').innerHTML = ['전체', ...folders].map(f => {
+        const active = (state.linkFolder || '전체') === f;
+        const n = f === '전체' ? all.length : all.filter(l => (l.folder || '미분류') === f).length;
+        return `<button onclick="state.linkFolder='${escapeHtml(f)}';renderLinkPane();renderLinkGrid()" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${
+          active ? 'bg-indigo-500/15 text-indigo-400 border border-indigo-500/35' : 'text-sub hover:bg-elevated hover:text-main border border-transparent'
+        }"><span class="truncate">${escapeHtml(f)}</span><span class="text-[10px] font-mono ${active ? 'text-indigo-400' : 'text-muted'}">${n}</span></button>`;
+      }).join('');
+
+      const tags = [...new Set(all.flatMap(l => l.tags || []))].sort((a, b) => a.localeCompare(b, 'ko'));
+      document.getElementById('linkTagList').innerHTML = tags.length
+        ? tags.map(t => `<button onclick="state.linkTag = (state.linkTag === '${escapeHtml(t)}' ? null : '${escapeHtml(t)}');renderLinkPane();renderLinkGrid()" class="px-2 py-1 rounded-md text-[11px] font-semibold border transition-colors ${
+            state.linkTag === t ? 'bg-indigo-500 text-white border-indigo-500' : 'bg-elevated text-sub border-theme hover:text-main'
+          }">#${escapeHtml(t)}</button>`).join('')
+        : '<span class="px-1 text-[11px] text-muted">태그 없음</span>';
+    }
+
+    function renderLinkGrid() {
+      const grid = document.getElementById('linkGrid');
+      const list = filteredLinks();
+      document.getElementById('currentCountPill').textContent = list.length;
+      if (!list.length) {
+        grid.innerHTML = `<div class="py-16 text-center rounded-xl border border-dashed border-theme bg-surface/60">
+          <p class="text-sm font-bold text-main">저장된 링크가 없습니다.</p>
+          <p class="text-xs text-muted mt-1">링크 추가 또는 브라우저 북마크 HTML을 가져오세요.</p></div>`;
+        return;
+      }
+      grid.innerHTML = list.map((l, i) => {
+        const host = hostOf(l.url);
+        const initial = (host[0] || '?').toUpperCase();
+        return `
+          <article class="list-row" onclick="window.open('${escapeHtml(l.url)}','_blank','noopener')">
+            <span class="lr-idx">${String(i + 1).padStart(2, '0')}</span>
+            <span class="lr-thumb"><span style="font:700 16px 'JetBrains Mono',monospace;color:var(--acc-text)">${escapeHtml(initial)}</span></span>
+            <div class="min-w-0">
+              <div class="lr-title line-clamp-2">${escapeHtml(l.title)}</div>
+              <div class="lr-sub"><span class="lr-snip">${escapeHtml(host)}${l.memo ? ' · ' + escapeHtml(l.memo.replace(/\s+/g, ' ').slice(0, 70)) : ''}</span><span class="lr-tool-m">${escapeHtml(l.folder || '미분류')}</span></div>
+            </div>
+            <span class="lr-cat">${escapeHtml(l.folder || '미분류')}</span>
+            <span class="lr-tool">${(l.tags || []).slice(0, 2).map(t => '#' + escapeHtml(t)).join(' ')}</span>
+            <div class="flex items-center gap-1" onclick="event.stopPropagation()">
+              <button class="lr-star ${l.bookmarked ? 'on' : ''}" onclick="toggleLinkStar('${l.id}')" title="즐겨찾기">${ic(l.bookmarked ? 'starOn' : 'star', 15)}</button>
+              <button class="lr-star" onclick="openLinkEditor('${l.id}')" title="수정">${ic('pen', 14)}</button>
+              <button class="lr-star" onclick="deleteLink('${l.id}')" title="삭제">${ic('trash', 14)}</button>
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    function openLinkEditor(id) {
+      document.getElementById('linkForm').reset();
+      const folders = linkFolders();
+      document.getElementById('linkFolderOptions').innerHTML = folders.map(f => `<option value="${escapeHtml(f)}">`).join('');
+      if (id) {
+        const l = (state.links || []).find(x => x.id === id);
+        if (!l) return;
+        document.getElementById('linkModalTitle').textContent = '링크 수정';
+        document.getElementById('linkEditId').value = l.id;
+        document.getElementById('linkTitle').value = l.title || '';
+        document.getElementById('linkUrl').value = l.url || '';
+        document.getElementById('linkFolder').value = l.folder || '';
+        document.getElementById('linkTags').value = (l.tags || []).join(', ');
+        document.getElementById('linkMemo').value = l.memo || '';
+      } else {
+        document.getElementById('linkModalTitle').textContent = '링크 추가';
+        document.getElementById('linkEditId').value = '';
+      }
+      document.getElementById('linkModal').classList.add('open');
+    }
+    function closeLinkEditor() { document.getElementById('linkModal').classList.remove('open'); }
+
+    function saveLink(e) {
+      e.preventDefault();
+      const id = document.getElementById('linkEditId').value;
+      let url = document.getElementById('linkUrl').value.trim();
+      if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
+      const data = {
+        title: document.getElementById('linkTitle').value.trim(),
+        url,
+        folder: document.getElementById('linkFolder').value.trim() || '미분류',
+        tags: document.getElementById('linkTags').value.split(',').map(t => t.trim().replace(/^#/, '')).filter(Boolean),
+        memo: document.getElementById('linkMemo').value.trim()
+      };
+      if (!data.title || !data.url) return;
+      if (id) {
+        const l = state.links.find(x => x.id === id);
+        if (l) Object.assign(l, data);
+      } else {
+        state.links.unshift({ id: 'l-' + Date.now(), ...data, bookmarked: false, createdAt: Date.now() });
+      }
+      saveLinks(); closeLinkEditor(); renderAll();
+      showToast('링크를 저장했습니다.');
+    }
+
+    function toggleLinkStar(id) {
+      const l = (state.links || []).find(x => x.id === id);
+      if (!l) return;
+      l.bookmarked = !l.bookmarked; saveLinks(); renderLinkGrid(); renderLinkPane();
+    }
+    function deleteLink(id) {
+      const l = (state.links || []).find(x => x.id === id);
+      if (!l) return;
+      if (!confirm('"' + l.title + '" 링크를 삭제할까요?')) return;
+      state.links = state.links.filter(x => x.id !== id);
+      saveLinks(); renderAll(); showToast('링크를 삭제했습니다.');
+    }
+
+    // 브라우저 북마크(HTML) 가져오기 — Netscape 형식
+    function importBookmarks(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const doc = new DOMParser().parseFromString(ev.target.result, 'text/html');
+          const anchors = [...doc.querySelectorAll('a[href]')];
+          const existing = new Set((state.links || []).map(l => l.url));
+          let added = 0;
+          anchors.forEach(a => {
+            const url = a.getAttribute('href');
+            if (!url || !/^https?:/i.test(url)) return;
+            if (existing.has(url)) return;
+            // 가장 가까운 폴더(H3) 찾기
+            let folder = '미분류';
+            let el = a.closest('dl');
+            while (el && !folder.startsWith('미분류')) el = el.parentElement && el.parentElement.closest('dl');
+            const dl = a.closest('dl');
+            if (dl && dl.previousElementSibling && dl.previousElementSibling.tagName === 'H3') {
+              folder = dl.previousElementSibling.textContent.trim() || '미분류';
+            }
+            const host = hostOf(url);
+            state.links.push({
+              id: 'l-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+              title: (a.textContent || host).trim().slice(0, 120),
+              url, folder, tags: [], memo: '', bookmarked: false, createdAt: Date.now()
+            });
+            existing.add(url); added++;
+          });
+          saveLinks(); renderAll();
+          showToast(added ? '북마크 ' + added + '개를 가져왔습니다.' : '새로 추가할 북마크가 없습니다.');
+        } catch (err) {
+          showToast('북마크 파일을 읽지 못했습니다.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
     function renderAll() {
       const isStudy = state.appMode === 'study';
+      const isLinks = state.appMode === 'links';
 
       // 모드 탭 스타일 및 전용 개수 배지 업데이트
       const purePromptsCount = items.filter(i => !isStudyEntry(i)).length;
       const pureStudiesCount = studyPosts.length;
       document.getElementById('modeTabPromptCount').textContent = purePromptsCount;
       document.getElementById('modeTabStudyCount').textContent = pureStudiesCount;
+      document.getElementById('modeTabLinksCount').textContent = (state.links || []).length;
 
       document.getElementById('modeTabPrompt').className = `py-1.5 px-2 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1.5 ${!isStudy ? 'bg-indigo-500 text-white shadow' : 'text-sub hover:text-main'}`;
+      document.getElementById('modeTabLinks').className = `py-1.5 px-2 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1.5 ${isLinks ? 'bg-indigo-500 text-white' : 'text-sub hover:text-main'}`;
       document.getElementById('modeTabStudy').className = `py-1.5 px-2 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1.5 ${isStudy ? 'bg-indigo-500 text-white shadow' : 'text-sub hover:text-main'}`;
 
       // 사이드바 패널 전환
       document.getElementById('studyPane').classList.toggle('hidden', !isStudy);
-      document.getElementById('promptPane').classList.toggle('hidden', isStudy);
+      document.getElementById('promptPane').classList.toggle('hidden', isStudy || isLinks);
+      document.getElementById('linkPane').classList.toggle('hidden', !isLinks);
       document.getElementById('sidebarPrimaryAddLabel').textContent = isStudy ? '공부 자료 추가' : '프롬프트 추가';
+      document.getElementById('currentViewSubtitle').textContent = isStudy
+        ? '카드를 클릭하면 매거진 지그재그 읽기 뷰 팝업이 열립니다.'
+        : '이미지를 클릭하면 좌우 2단 상세 팝업, 아래 제목 바를 누르면 인라인 프롬프트가 펼쳐집니다.';
 
       // 헤더 컨트롤 & 그리드 전환
       document.getElementById('studyHeaderControls').classList.toggle('hidden', !isStudy);
@@ -2227,7 +2478,22 @@
       document.getElementById('promptHeaderControls').classList.toggle('flex', !isStudy);
 
       document.getElementById('studyGrid').classList.toggle('hidden', !isStudy);
-      document.getElementById('promptGrid').classList.toggle('hidden', isStudy);
+      document.getElementById('promptGrid').classList.toggle('hidden', isStudy || isLinks);
+      document.getElementById('linkGrid').classList.toggle('hidden', !isLinks);
+
+      document.getElementById('linkPane').classList.toggle('hidden', !isLinks);
+      document.getElementById('studyHeaderControls').classList.toggle('hidden', isStudy ? false : true);
+      document.getElementById('promptHeaderControls').classList.toggle('hidden', isStudy || isLinks);
+
+      if (isLinks) {
+        renderLinkPane();
+        renderLinkGrid();
+        document.getElementById('currentViewTitle').textContent = '링크';
+        document.getElementById('currentViewSubtitle').textContent = '제목을 클릭하면 새 탭에서 열립니다. 폴더와 태그로 정리하세요.';
+        document.getElementById('sidebarPrimaryAddLabel').textContent = '링크 추가';
+        document.getElementById('currentCountPill').textContent = (state.links || []).length;
+        return;
+      }
 
       if (isStudy) {
         renderStudySidebar();
@@ -4018,6 +4284,7 @@
     window.onload = () => {
       initTheme();
       loadAllData();
+      loadLinks();
       renderAll();
     };
   </script>
