@@ -631,7 +631,7 @@
       <!-- 사이드바 스크롤 영역 -->
       <div class="flex-1 overflow-y-auto px-3.5 py-4 space-y-5">
         <!-- 모드 전환 탭: [프롬프트] | [공부 자료] -->
-        <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-elevated border border-theme">
+        <div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-elevated border border-theme">
           <button id="modeTabPrompt" onclick="setAppMode('prompt')" class="py-1.5 px-2 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1.5">
             <span>프롬프트</span>
             <span id="modeTabPromptCount" class="px-1.5 py-0.2 rounded-md text-[10px] font-mono bg-black/20">0</span>
@@ -640,10 +640,22 @@
             <span>공부</span>
             <span id="modeTabStudyCount" class="px-1.5 py-0.2 rounded-md text-[10px] font-mono bg-black/20">0</span>
           </button>
+          <button id="modeTabCollection" onclick="setAppMode('collection')" class="py-1.5 px-2 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1">
+            <span>컬렉션</span>
+          </button>
           <button id="modeTabLinks" onclick="setAppMode('links')" class="py-1.5 px-2 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1.5">
             <span>링크</span>
             <span id="modeTabLinksCount" class="px-1.5 py-0.2 rounded-md text-[10px] font-mono bg-black/20">0</span>
           </button>
+        </div>
+
+        <!-- 컬렉션 모드 사이드바 -->
+        <div id="collectionPane" class="hidden space-y-4">
+          <p class="px-1 text-[11px] text-sub leading-relaxed">찜한 항목을 한 곳에서 봅니다. 프롬프트·공부 자료·링크의 ★ 표시가 자동으로 모입니다.</p>
+          <div>
+            <div class="px-1 mb-2 text-[11px] font-bold uppercase tracking-[.14em] text-muted">종류</div>
+            <div id="collectionTypeList" class="space-y-0.5"></div>
+          </div>
         </div>
 
         <!-- 링크 모드 사이드바 -->
@@ -850,7 +862,8 @@
 
       <!-- 메인 그리드 -->
       <main class="flex-1 p-4 sm:p-6">
-        <div id="linkGrid" class="hidden grid items-start gap-2 grid-cols-1"></div>
+        <div id="collectionGrid" class="hidden grid items-start gap-2 grid-cols-1"></div>
+      <div id="linkGrid" class="hidden grid items-start gap-2 grid-cols-1"></div>
       <div id="studyGrid" class="grid items-start gap-5 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3"></div>
         <div id="promptGrid" class="hidden grid items-start gap-5 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3"></div>
       </main>
@@ -2440,6 +2453,104 @@
       e.target.value = '';
     }
 
+    // =========================================================
+    // 컬렉션: 모든 종류의 ★ 항목을 한 곳에서
+    // =========================================================
+    function collectionEntries() {
+      const prompts = items.filter(i => !isStudyEntry(i) && i.bookmarked)
+        .map(i => ({ kind: 'prompt', id: i.id, title: i.title, meta: i.category || '', sub: (i.prompt || '').slice(0, 90), at: i.createdAt || 0, thumb: i.imageUrl || '' }));
+      const studies = (studyPosts || []).filter(p => p.bookmarked)
+        .map(p => ({ kind: 'study', id: p.id, title: p.title, meta: p.folder || '공부', sub: (p.summary || '').slice(0, 90), at: p.createdAt || 0, thumb: p.coverUrl || '' }));
+      const links = (state.links || []).filter(l => l.bookmarked)
+        .map(l => ({ kind: 'link', id: l.id, title: l.title, meta: l.folder || '링크', sub: l.url, at: l.createdAt || 0, thumb: '' }));
+      const all = [...prompts, ...studies, ...links].sort((a, b) => b.at - a.at);
+      if (state.collectionType && state.collectionType !== '전체') return all.filter(e => e.kind === state.collectionType);
+      return all;
+    }
+
+    function renderCollectionPane() {
+      const c = {
+        '전체': items.filter(i => !isStudyEntry(i) && i.bookmarked).length + (studyPosts || []).filter(p => p.bookmarked).length + (state.links || []).filter(l => l.bookmarked).length,
+        prompt: items.filter(i => !isStudyEntry(i) && i.bookmarked).length,
+        study: (studyPosts || []).filter(p => p.bookmarked).length,
+        link: (state.links || []).filter(l => l.bookmarked).length
+      };
+      const labels = { '전체': '전체', prompt: '프롬프트', study: '공부 자료', link: '링크' };
+      const el = document.getElementById('collectionTypeList');
+      if (!el) return;
+      el.innerHTML = Object.keys(labels).map(k => {
+        const active = (state.collectionType || '전체') === k;
+        return `<button onclick="state.collectionType='${k}';renderCollectionPane();renderCollectionGrid()" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${
+          active ? 'bg-indigo-500/15 text-indigo-400 border border-indigo-500/35' : 'text-sub hover:bg-elevated hover:text-main border border-transparent'
+        }"><span>${labels[k]}</span><span class="text-[10px] font-mono ${active ? 'text-indigo-400' : 'text-muted'}">${c[k]}</span></button>`;
+      }).join('');
+    }
+
+    function renderCollectionGrid() {
+      const grid = document.getElementById('collectionGrid');
+      if (!grid) return;
+      const list = collectionEntries();
+      document.getElementById('currentCountPill').textContent = list.length;
+      if (!list.length) {
+        grid.innerHTML = `<div class="py-16 text-center rounded-xl border border-dashed border-theme bg-surface/60">
+          <p class="text-sm font-bold text-main">아직 찜한 항목이 없습니다.</p>
+          <p class="text-xs text-muted mt-1">프롬프트·공부 자료·링크에서 ★를 누르면 여기에 모입니다.</p></div>`;
+        return;
+      }
+      const kindLabel = { prompt: '프롬프트', study: '공부', link: '링크' };
+      grid.innerHTML = list.map((e, i) => {
+        let host = '';
+        if (e.kind === 'link') { try { host = new URL(e.sub).hostname.replace('www.', ''); } catch (x) { host = e.sub; } }
+        return `
+          <article class="list-row" onclick="openCollectionItem('${e.kind}','${e.id}')">
+            <span class="lr-idx">${String(i + 1).padStart(2, '0')}</span>
+            <span class="lr-thumb">${e.thumb ? `<img src="${escapeHtml(e.thumb)}" alt="">` : `<span style="font:700 14px 'JetBrains Mono',monospace;color:var(--acc-text)">${escapeHtml((host[0] || '★').toUpperCase())}</span>`}</span>
+            <div class="min-w-0">
+              <div class="lr-title line-clamp-2">${escapeHtml(e.title)}</div>
+              <div class="lr-sub"><span class="lr-snip">${escapeHtml(host || e.sub || '')}</span></div>
+            </div>
+            <span class="lr-cat">${kindLabel[e.kind]}</span>
+            <span class="lr-tool">${escapeHtml(e.meta || '')}</span>
+            <button class="lr-star on" onclick="event.stopPropagation(); uncollect('${e.kind}','${e.id}')" title="컬렉션에서 빼기">${ic('starOn', 15)}</button>
+          </article>`;
+      }).join('');
+    }
+
+    function openCollectionItem(kind, id) {
+      if (kind === 'prompt') openDetailModal(id);
+      else if (kind === 'study') openStudyModal(id);
+      else { const l = (state.links || []).find(x => x.id === id); if (l) window.open(l.url, '_blank', 'noopener'); }
+    }
+
+    function uncollect(kind, id) {
+      if (kind === 'prompt') { const it = items.find(x => x.id === id); if (it) { it.bookmarked = false; savePrompts(); } }
+      else if (kind === 'study') { const p = studyPosts.find(x => x.id === id); if (p) { p.bookmarked = false; saveStudyPosts(); } }
+      else { const l = (state.links || []).find(x => x.id === id); if (l) { l.bookmarked = false; saveLinks(); } }
+      renderCollectionPane(); renderCollectionGrid(); showToast('컬렉션에서 뺐습니다.');
+    }
+
+    function renderCollectionState() {
+      const isColl = state.appMode === 'collection';
+      const pane = document.getElementById('collectionPane');
+      const grid = document.getElementById('collectionGrid');
+      const tab = document.getElementById('modeTabCollection');
+      if (!pane || !grid) return;
+      pane.classList.toggle('hidden', !isColl);
+      grid.classList.toggle('hidden', !isColl);
+      if (tab) tab.className = `py-1.5 px-2 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 ${isColl ? 'bg-indigo-500 text-white' : 'text-sub hover:text-main'}`;
+      if (!isColl) return;
+      document.getElementById('promptGrid').classList.add('hidden');
+      document.getElementById('studyGrid').classList.add('hidden');
+      document.getElementById('linkGrid').classList.add('hidden');
+      document.getElementById('promptHeaderControls').classList.add('hidden');
+      document.getElementById('studyHeaderControls').classList.add('hidden');
+      document.getElementById('sidebarPrimaryAddBtn').classList.add('hidden');
+      document.getElementById('currentViewTitle').textContent = '컬렉션';
+      document.getElementById('currentViewSubtitle').textContent = '★ 표시한 프롬프트·공부 자료·링크를 한 곳에서 봅니다.';
+      renderCollectionPane();
+      renderCollectionGrid();
+    }
+
     function renderAll() {
       const isStudy = state.appMode === 'study';
       const isLinks = state.appMode === 'links';
@@ -2499,6 +2610,7 @@
         renderPromptToolbar();
         renderPromptGrid();
       }
+      renderCollectionState();
     }
 
     // =========================================================
