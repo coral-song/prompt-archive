@@ -621,6 +621,16 @@
     .coll-more:hover { border-color: var(--acc-border); color: var(--acc-text); }
     @media (max-width: 900px) { .coll-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
+<style>
+    /* 링크 행 정렬 */
+    .link-row { grid-template-columns: 34px 56px minmax(0,1fr) 110px 96px !important; align-items: center; }
+    .lr-actions { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+    .lr-actions .lr-star { width: 28px; height: 28px; flex: 0 0 auto; }
+    @media (max-width: 900px) {
+      .link-row { grid-template-columns: 24px 44px minmax(0,1fr) 92px !important; }
+      .link-row .lr-cat { display: none; }
+    }
+</style>
 </head>
 <body class="min-h-screen antialiased selection:bg-indigo-500/30">
 
@@ -659,20 +669,17 @@
       <div class="flex-1 overflow-y-auto px-3.5 py-4 space-y-5">
         <!-- 모드 전환 탭: [프롬프트] | [공부 자료] -->
         <div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-elevated border border-theme">
-          <button id="modeTabPrompt" onclick="setAppMode('prompt')" class="py-1.5 px-2 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1.5">
-            <span>프롬프트</span>
-            <span id="modeTabPromptCount" class="px-1.5 py-0.2 rounded-md text-[10px] font-mono bg-black/20">0</span>
+          <button id="modeTabPrompt" onclick="setAppMode('prompt')" class="py-1.5 px-1 rounded-lg text-[11px] font-bold transition whitespace-nowrap">
+            프롬프트
           </button>
-          <button id="modeTabStudy" onclick="setAppMode('study')" class="py-1.5 px-2 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1.5">
-            <span>공부</span>
-            <span id="modeTabStudyCount" class="px-1.5 py-0.2 rounded-md text-[10px] font-mono bg-black/20">0</span>
+          <button id="modeTabStudy" onclick="setAppMode('study')" class="py-1.5 px-1 rounded-lg text-[11px] font-bold transition whitespace-nowrap">
+            공부
           </button>
-          <button id="modeTabCollection" onclick="setAppMode('collection')" class="py-1.5 px-2 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1">
-            <span>컬렉션</span>
+          <button id="modeTabCollection" onclick="setAppMode('collection')" class="py-1.5 px-1 rounded-lg text-[11px] font-bold transition whitespace-nowrap">
+            컬렉션
           </button>
-          <button id="modeTabLinks" onclick="setAppMode('links')" class="py-1.5 px-2 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1.5">
-            <span>링크</span>
-            <span id="modeTabLinksCount" class="px-1.5 py-0.2 rounded-md text-[10px] font-mono bg-black/20">0</span>
+          <button id="modeTabLinks" onclick="setAppMode('links')" class="py-1.5 px-1 rounded-lg text-[11px] font-bold transition whitespace-nowrap">
+            링크
           </button>
         </div>
 
@@ -699,10 +706,6 @@
           <div>
             <div class="px-1 mb-2 text-[11px] font-bold uppercase tracking-[.14em] text-muted">폴더</div>
             <nav id="linkFolderList" class="space-y-0.5"></nav>
-          </div>
-          <div>
-            <div class="px-1 mb-2 text-[11px] font-bold uppercase tracking-[.14em] text-muted">태그</div>
-            <div id="linkTagList" class="flex flex-wrap gap-1.5"></div>
           </div>
           <div class="space-y-1.5">
             <button onclick="openLinkEditor()" class="w-full py-2 rounded-lg bg-indigo-500 text-white text-xs font-bold transition-colors">링크 추가</button>
@@ -1085,16 +1088,10 @@
           <label class="block text-[11px] font-semibold text-sub mb-1">주소 *</label>
           <input id="linkUrl" required placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-elevated border border-theme font-mono text-xs text-main focus:outline-none" />
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-[11px] font-semibold text-sub mb-1">폴더</label>
-            <input id="linkFolder" list="linkFolderOptions" placeholder="미분류" class="w-full px-3 py-2 rounded-xl bg-elevated border border-theme text-xs text-main focus:outline-none" />
-            <datalist id="linkFolderOptions"></datalist>
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold text-sub mb-1">태그</label>
-            <input id="linkTags" placeholder="디자인, 문서, 참고" class="w-full px-3 py-2 rounded-xl bg-elevated border border-theme text-xs text-main focus:outline-none" />
-          </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-sub mb-1">폴더</label>
+          <input id="linkFolder" list="linkFolderOptions" placeholder="미분류" class="w-full px-3 py-2 rounded-xl bg-elevated border border-theme text-xs text-main focus:outline-none" />
+          <datalist id="linkFolderOptions"></datalist>
         </div>
         <div>
           <label class="block text-[11px] font-semibold text-sub mb-1">메모</label>
@@ -2299,6 +2296,7 @@
       state.appMode = mode;
       toggleMobileSidebar(false);
       renderAll();
+      syncModeTabs();
     }
 
     function handleSidebarPrimaryAdd() {
@@ -2349,12 +2347,6 @@
         }"><span class="truncate">${escapeHtml(f)}</span><span class="text-[10px] font-mono ${active ? 'text-indigo-400' : 'text-muted'}">${n}</span></button>`;
       }).join('');
 
-      const tags = [...new Set(all.flatMap(l => l.tags || []))].sort((a, b) => a.localeCompare(b, 'ko'));
-      document.getElementById('linkTagList').innerHTML = tags.length
-        ? tags.map(t => `<button onclick="state.linkTag = (state.linkTag === '${escapeHtml(t)}' ? null : '${escapeHtml(t)}');renderLinkPane();renderLinkGrid()" class="px-2 py-1 rounded-md text-[11px] font-semibold border transition-colors ${
-            state.linkTag === t ? 'bg-indigo-500 text-white border-indigo-500' : 'bg-elevated text-sub border-theme hover:text-main'
-          }">#${escapeHtml(t)}</button>`).join('')
-        : '<span class="px-1 text-[11px] text-muted">태그 없음</span>';
     }
 
     function renderLinkGrid() {
@@ -2371,16 +2363,15 @@
         const host = hostOf(l.url);
         const initial = (host[0] || '?').toUpperCase();
         return `
-          <article class="list-row" onclick="window.open('${escapeHtml(l.url)}','_blank','noopener')">
+          <article class="list-row link-row" onclick="window.open('${escapeHtml(l.url)}','_blank','noopener')">
             <span class="lr-idx">${String(i + 1).padStart(2, '0')}</span>
             <span class="lr-thumb"><span style="font:700 16px 'JetBrains Mono',monospace;color:var(--acc-text)">${escapeHtml(initial)}</span></span>
             <div class="min-w-0">
               <div class="lr-title line-clamp-2">${escapeHtml(l.title)}</div>
-              <div class="lr-sub"><span class="lr-snip">${escapeHtml(host)}${l.memo ? ' · ' + escapeHtml(l.memo.replace(/\s+/g, ' ').slice(0, 70)) : ''}</span><span class="lr-tool-m">${escapeHtml(l.folder || '미분류')}</span></div>
+              <div class="lr-sub"><span class="lr-snip">${escapeHtml(host)}${l.memo ? ' · ' + escapeHtml(l.memo.replace(/\s+/g, ' ').slice(0, 70)) : ''}</span></div>
             </div>
             <span class="lr-cat">${escapeHtml(l.folder || '미분류')}</span>
-            <span class="lr-tool">${(l.tags || []).slice(0, 2).map(t => '#' + escapeHtml(t)).join(' ')}</span>
-            <div class="flex items-center gap-1" onclick="event.stopPropagation()">
+            <div class="lr-actions" onclick="event.stopPropagation()">
               <button class="lr-star ${l.bookmarked ? 'on' : ''}" onclick="toggleLinkStar('${l.id}')" title="즐겨찾기">${ic(l.bookmarked ? 'starOn' : 'star', 15)}</button>
               <button class="lr-star" onclick="openLinkEditor('${l.id}')" title="수정">${ic('pen', 14)}</button>
               <button class="lr-star" onclick="deleteLink('${l.id}')" title="삭제">${ic('trash', 14)}</button>
@@ -2401,7 +2392,6 @@
         document.getElementById('linkTitle').value = l.title || '';
         document.getElementById('linkUrl').value = l.url || '';
         document.getElementById('linkFolder').value = l.folder || '';
-        document.getElementById('linkTags').value = (l.tags || []).join(', ');
         document.getElementById('linkMemo').value = l.memo || '';
       } else {
         document.getElementById('linkModalTitle').textContent = '링크 추가';
@@ -2420,7 +2410,6 @@
         title: document.getElementById('linkTitle').value.trim(),
         url,
         folder: document.getElementById('linkFolder').value.trim() || '미분류',
-        tags: document.getElementById('linkTags').value.split(',').map(t => t.trim().replace(/^#/, '')).filter(Boolean),
         memo: document.getElementById('linkMemo').value.trim()
       };
       if (!data.title || !data.url) return;
@@ -2601,8 +2590,18 @@
       renderCollectionPane(); renderCollectionGrid(); showToast('컬렉션에서 뺐습니다.');
     }
 
+    function syncModeTabs() {
+      const m = state.appMode;
+      const on = 'bg-indigo-500 text-white', off = 'text-sub hover:text-main';
+      [['modeTabPrompt','prompt'],['modeTabStudy','study'],['modeTabCollection','collection'],['modeTabLinks','links']].forEach(([id,key]) => {
+        const el = document.getElementById(id);
+        if (el) el.className = `py-1.5 px-1 rounded-lg text-[11px] font-bold transition whitespace-nowrap ${m === key ? on : off}`;
+      });
+    }
+
     function renderCollectionState() {
       const isColl = state.appMode === 'collection';
+      syncModeTabs();
       const pane = document.getElementById('collectionPane');
       const grid = document.getElementById('collectionGrid');
       const tab = document.getElementById('modeTabCollection');
@@ -2630,13 +2629,8 @@
       // 모드 탭 스타일 및 전용 개수 배지 업데이트
       const purePromptsCount = items.filter(i => !isStudyEntry(i)).length;
       const pureStudiesCount = studyPosts.length;
-      document.getElementById('modeTabPromptCount').textContent = purePromptsCount;
-      document.getElementById('modeTabStudyCount').textContent = pureStudiesCount;
-      document.getElementById('modeTabLinksCount').textContent = (state.links || []).length;
 
-      document.getElementById('modeTabPrompt').className = `py-1.5 px-2 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1.5 ${!isStudy ? 'bg-indigo-500 text-white shadow' : 'text-sub hover:text-main'}`;
       document.getElementById('modeTabLinks').className = `py-1.5 px-2 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1.5 ${isLinks ? 'bg-indigo-500 text-white' : 'text-sub hover:text-main'}`;
-      document.getElementById('modeTabStudy').className = `py-1.5 px-2 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1.5 ${isStudy ? 'bg-indigo-500 text-white shadow' : 'text-sub hover:text-main'}`;
 
       // 사이드바 패널 전환
       document.getElementById('studyPane').classList.toggle('hidden', !isStudy);
@@ -2666,7 +2660,7 @@
         renderLinkPane();
         renderLinkGrid();
         document.getElementById('currentViewTitle').textContent = '링크';
-        document.getElementById('currentViewSubtitle').textContent = '제목을 클릭하면 새 탭에서 열립니다. 폴더와 태그로 정리하세요.';
+        document.getElementById('currentViewSubtitle').textContent = '제목을 클릭하면 새 탭에서 열립니다. 폴더로 정리하세요.';
         document.getElementById('sidebarPrimaryAddLabel').textContent = '링크 추가';
         document.getElementById('sidebarPrimaryAddBtn').classList.add('hidden');
         document.getElementById('currentCountPill').textContent = (state.links || []).length;
@@ -2682,6 +2676,7 @@
         renderPromptToolbar();
         renderPromptGrid();
       }
+      syncModeTabs();
       renderCollectionState();
     }
 
