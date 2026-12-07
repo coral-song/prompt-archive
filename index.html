@@ -594,6 +594,33 @@
     #promptGrid { align-items: start !important; }
     #promptGrid > article { align-self: start; }
 </style>
+<style>
+    /* 컬렉션 선반 레이아웃 */
+    #collectionGrid { display: block !important; }
+    .coll-shelf { margin-bottom: 22px; }
+    .coll-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .coll-head h3 { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; letter-spacing: .14em;
+      text-transform: uppercase; color: var(--text-secondary); margin: 0; }
+    .coll-count { font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 600;
+      border: 1px solid var(--border-color); padding: 1px 6px; border-radius: 3px; }
+    .coll-line { flex: 1; height: 1px; background: var(--border-color); }
+    .coll-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .coll-card { position: relative; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-surface);
+      overflow: hidden; cursor: pointer; transition: border-color 150ms ease; }
+    .coll-card:hover { border-color: var(--acc-border); }
+    .coll-thumb { aspect-ratio: 16/10; background: var(--bg-well); display: grid; place-items: center; overflow: hidden; }
+    .coll-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .coll-body { padding: 8px 10px 10px; }
+    .coll-body h4 { font-size: 12.5px; font-weight: 700; line-height: 1.3; color: var(--text-primary); margin: 0 0 3px; }
+    .coll-body p { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--text-muted); margin: 0;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .coll-star { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border-radius: 5px;
+      background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.14); color: #c8964a; display: grid; place-items: center; }
+    .coll-more { border: 1px dashed var(--border-color); border-radius: 8px; background: transparent; color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace; font-size: 10.5px; display: grid; place-items: center; min-height: 120px; }
+    .coll-more:hover { border-color: var(--acc-border); color: var(--acc-text); }
+    @media (max-width: 900px) { .coll-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
 </head>
 <body class="min-h-screen antialiased selection:bg-indigo-500/30">
 
@@ -655,6 +682,14 @@
           <div>
             <div class="px-1 mb-2 text-[11px] font-bold uppercase tracking-[.14em] text-muted">종류</div>
             <div id="collectionTypeList" class="space-y-0.5"></div>
+          </div>
+          <div>
+            <div class="px-1 mb-2 text-[11px] font-bold uppercase tracking-[.14em] text-muted">정렬</div>
+            <select onchange="state.collectionSort=this.value;renderCollectionGrid()" class="w-full px-3 py-2 rounded-xl bg-elevated border border-theme text-xs text-main focus:outline-none">
+              <option value="recent">최근순</option>
+              <option value="type">종류순</option>
+              <option value="title">이름순</option>
+            </select>
           </div>
         </div>
 
@@ -2486,33 +2521,70 @@
       }).join('');
     }
 
+    function collectionGroups() {
+      const all = collectionEntries();
+      const order = ['prompt', 'study', 'link'];
+      const sort = state.collectionSort || 'recent';
+      const groups = order.map(k => ({ kind: k, items: all.filter(e => e.kind === k) })).filter(g => g.items.length);
+      groups.forEach(g => {
+        g.items.sort((a, b) => sort === 'title'
+          ? (a.title || '').localeCompare(b.title || '', 'ko')
+          : (b.at || 0) - (a.at || 0));
+      });
+      if (sort === 'recent') {
+        groups.sort((a, b) => Math.max(...b.items.map(i => i.at || 0)) - Math.max(...a.items.map(i => i.at || 0)));
+      }
+      return groups;
+    }
+
     function renderCollectionGrid() {
       const grid = document.getElementById('collectionGrid');
       if (!grid) return;
-      const list = collectionEntries();
-      document.getElementById('currentCountPill').textContent = list.length;
-      if (!list.length) {
+      const groups = collectionGroups();
+      const total = groups.reduce((n, g) => n + g.items.length, 0);
+      document.getElementById('currentCountPill').textContent = total;
+
+      if (!total) {
         grid.innerHTML = `<div class="py-16 text-center rounded-xl border border-dashed border-theme bg-surface/60">
           <p class="text-sm font-bold text-main">아직 찜한 항목이 없습니다.</p>
           <p class="text-xs text-muted mt-1">프롬프트·공부 자료·링크에서 ★를 누르면 여기에 모입니다.</p></div>`;
         return;
       }
-      const kindLabel = { prompt: '프롬프트', study: '공부', link: '링크' };
-      grid.innerHTML = list.map((e, i) => {
-        let host = '';
-        if (e.kind === 'link') { try { host = new URL(e.sub).hostname.replace('www.', ''); } catch (x) { host = e.sub; } }
+
+      const label = { prompt: '프롬프트', study: '공부 자료', link: '링크' };
+      const accent = { prompt: 'var(--acc-text)', study: 'var(--state-warn)', link: '#8fb7c9' };
+      const expanded = state.collectionExpanded || (state.collectionExpanded = {});
+
+      grid.innerHTML = groups.map(g => {
+        const open = !!expanded[g.kind];
+        const limit = g.items.length > 4 ? 3 : 4;
+        const shown = open ? g.items : g.items.slice(0, limit);
+        const rest = open ? 0 : g.items.length - shown.length;
+        const cards = shown.map(e => {
+          let host = '';
+          if (e.kind === 'link') { try { host = new URL(e.sub).hostname.replace('www.', ''); } catch (x) { host = e.sub; } }
+          return `
+            <article class="coll-card" onclick="openCollectionItem('${e.kind}','${e.id}')">
+              <div class="coll-thumb">${e.thumb
+                ? `<img src="${escapeHtml(e.thumb)}" alt="" loading="lazy">`
+                : `<span style="font:700 18px 'JetBrains Mono',monospace;color:${accent[e.kind]}">${escapeHtml((host[0] || '★').toUpperCase())}</span>`}</div>
+              <div class="coll-body">
+                <h4 class="line-clamp-2">${escapeHtml(e.title)}</h4>
+                <p>${escapeHtml(host || e.meta || '')}</p>
+              </div>
+              <button class="coll-star" onclick="event.stopPropagation(); uncollect('${e.kind}','${e.id}')" title="컬렉션에서 빼기">${ic('starOn', 14)}</button>
+            </article>`;
+        }).join('');
+        const more = rest > 0 ? `<button class="coll-more" onclick="state.collectionExpanded['${g.kind}']=true;renderCollectionGrid()">+${rest}개 더</button>` : '';
         return `
-          <article class="list-row" onclick="openCollectionItem('${e.kind}','${e.id}')">
-            <span class="lr-idx">${String(i + 1).padStart(2, '0')}</span>
-            <span class="lr-thumb">${e.thumb ? `<img src="${escapeHtml(e.thumb)}" alt="">` : `<span style="font:700 14px 'JetBrains Mono',monospace;color:var(--acc-text)">${escapeHtml((host[0] || '★').toUpperCase())}</span>`}</span>
-            <div class="min-w-0">
-              <div class="lr-title line-clamp-2">${escapeHtml(e.title)}</div>
-              <div class="lr-sub"><span class="lr-snip">${escapeHtml(host || e.sub || '')}</span></div>
+          <section class="coll-shelf">
+            <div class="coll-head">
+              <h3>${label[g.kind]}</h3>
+              <span class="coll-count" style="color:${accent[g.kind]}">${g.items.length}</span>
+              <span class="coll-line"></span>
             </div>
-            <span class="lr-cat">${kindLabel[e.kind]}</span>
-            <span class="lr-tool">${escapeHtml(e.meta || '')}</span>
-            <button class="lr-star on" onclick="event.stopPropagation(); uncollect('${e.kind}','${e.id}')" title="컬렉션에서 빼기">${ic('starOn', 15)}</button>
-          </article>`;
+            <div class="coll-cards">${cards}${more}</div>
+          </section>`;
       }).join('');
     }
 
