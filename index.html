@@ -762,42 +762,35 @@
         </div>
       </div>
 
-      <!-- 사이드바 하단 관리 버튼 -->
-      <div class="p-3.5 border-t border-theme bg-surface space-y-2">
-        <button id="sidebarPrimaryAddBtn" onclick="handleSidebarPrimaryAdd()" class="w-full py-2.5 px-3 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-bold shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-1.5 transition">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
-          <span id="sidebarPrimaryAddLabel">공부 자료 추가</span>
+      <!-- 사이드바 하단 관리 버튼 (컴팩트) -->
+      <div id="sidebarFooter" style="padding:10px 12px;gap:6px" class="border-t border-theme bg-surface flex flex-col">
+        <button id="sidebarPrimaryAddBtn" onclick="handleSidebarPrimaryAdd()" style="padding:7px 10px;font-size:11.5px" class="w-full rounded-lg bg-indigo-500 hover:bg-indigo-600 text-white font-bold flex items-center justify-center gap-1.5 transition-colors">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          <span id="sidebarPrimaryAddLabel">프롬프트 추가</span>
         </button>
 
-        <details id="ghPanel" class="rounded-xl bg-elevated border border-theme">
-          <summary onclick="refreshGhStatus()" class="px-3 py-2 text-[11px] font-bold text-sub cursor-pointer select-none">GitHub 이미지 저장</summary>
-          <div class="px-3 pb-3 space-y-2">
-            <input type="password" id="ghTokenInput" placeholder="ghp_... (Contents: Read and write)" class="w-full px-2.5 py-1.5 rounded-lg bg-base border border-theme text-[11px] text-main focus:outline-none focus:border-indigo-500" />
-            <div class="grid grid-cols-2 gap-1.5">
-              <button type="button" onclick="saveGhToken()" class="py-1.5 rounded-lg bg-indigo-500 text-white text-[11px] font-bold">토큰 저장</button>
-              <button type="button" onclick="clearGhToken()" class="py-1.5 rounded-lg bg-base border border-theme text-sub hover:text-rose-400 text-[11px] font-semibold">토큰 삭제</button>
+        <details id="ghPanel" class="rounded-lg bg-elevated border border-theme">
+          <summary onclick="refreshGhStatus()" style="padding:5px 9px;font-size:10.5px" class="font-bold text-sub cursor-pointer select-none">GitHub 이미지 저장</summary>
+          <div class="px-2.5 pb-2.5 space-y-1.5">
+            <input type="password" id="ghTokenInput" placeholder="ghp_... token" style="font-size:10.5px" class="w-full px-2 py-1 rounded-md bg-base border border-theme text-main focus:outline-none" />
+            <div class="grid grid-cols-2 gap-1">
+              <button type="button" onclick="saveGhToken()" style="font-size:10px;padding:4px" class="rounded-md bg-indigo-500 text-white font-bold">토큰 저장</button>
+              <button type="button" onclick="clearGhToken()" style="font-size:10px;padding:4px" class="rounded-md bg-base border border-theme text-sub hover:text-rose-400 font-semibold">삭제</button>
             </div>
-            <p id="ghStatus" class="text-[10px] text-muted leading-relaxed">토큰을 저장하면 올린 이미지가 저장소 images/ 폴더에 커밋되어 다른 기기에서도 보입니다. 여러 장은 커밋 1회로 묶습니다.</p>
-            <button type="button" onclick="migrateLocalImages()" class="w-full py-1.5 rounded-lg bg-base border border-theme text-[11px] font-semibold text-sub hover:text-indigo-400">로컬 이미지 GitHub로 이전</button>
+            <p id="ghStatus" style="font-size:9.5px" class="text-muted leading-relaxed">토큰을 저장하면 이미지가 저장소 images/에 커밋됩니다.</p>
+            <button type="button" onclick="migrateLocalImages()" style="font-size:10px;padding:4px" class="w-full rounded-md bg-base border border-theme text-sub hover:text-indigo-400 font-semibold">로컬 이미지 이전</button>
           </div>
         </details>
 
-        <div class="grid grid-cols-2 gap-1.5">
-          <button onclick="exportJSON()" style="font-size:11px;white-space:nowrap" class="py-1.5 px-2 rounded-lg bg-elevated hover:border-indigo-500/50 border border-theme font-semibold text-sub hover:text-main transition text-center">
-            data.json 내보내기
-          </button>
-          <label style="font-size:11px;white-space:nowrap" class="cursor-pointer py-1.5 px-2 rounded-lg bg-elevated hover:border-indigo-500/50 border border-theme font-semibold text-sub hover:text-main transition text-center flex items-center justify-center">
-            <span>JSON 불러오기</span>
+        <div class="grid grid-cols-3 gap-1">
+          <button onclick="exportJSON()" style="font-size:9.5px;padding:4px 2px;white-space:nowrap" class="rounded-md bg-elevated border border-theme text-sub hover:text-main font-semibold transition-colors">내보내기</button>
+          <label style="font-size:9.5px;padding:4px 2px;white-space:nowrap" class="cursor-pointer rounded-md bg-elevated border border-theme text-sub hover:text-main font-semibold transition-colors flex items-center justify-center">
+            <span>불러오기</span>
             <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
           </label>
+          <button onclick="recoverFromLegacy()" style="font-size:9.5px;padding:4px 2px;white-space:nowrap" class="rounded-md bg-elevated border border-theme text-sub hover:text-indigo-400 font-semibold transition-colors">예전 데이터</button>
         </div>
-
-        <button onclick="recoverFromLegacy()" class="w-full py-1.5 rounded-lg bg-elevated border border-theme text-[11px] font-semibold text-sub hover:text-indigo-400 transition-colors text-center">
-          예전 데이터 불러오기
-        </button>
-        <button onclick="openResetConfirm()" class="w-full py-1 text-[10px] text-muted hover:text-main transition text-center">
-          초기 샘플 복원
-        </button>
+        <button onclick="openResetConfirm()" style="font-size:9.5px;padding:2px" class="text-muted hover:text-main transition-colors text-center">초기 샘플 복원</button>
       </div>
     </aside>
 
@@ -2467,6 +2460,7 @@
       document.getElementById('promptPane').classList.toggle('hidden', isStudy || isLinks);
       document.getElementById('linkPane').classList.toggle('hidden', !isLinks);
       document.getElementById('sidebarPrimaryAddLabel').textContent = isStudy ? '공부 자료 추가' : '프롬프트 추가';
+      document.getElementById('sidebarPrimaryAddBtn').classList.remove('hidden');
       document.getElementById('currentViewSubtitle').textContent = isStudy
         ? '카드를 클릭하면 매거진 지그재그 읽기 뷰 팝업이 열립니다.'
         : '이미지를 클릭하면 좌우 2단 상세 팝업, 아래 제목 바를 누르면 인라인 프롬프트가 펼쳐집니다.';
@@ -2491,6 +2485,7 @@
         document.getElementById('currentViewTitle').textContent = '링크';
         document.getElementById('currentViewSubtitle').textContent = '제목을 클릭하면 새 탭에서 열립니다. 폴더와 태그로 정리하세요.';
         document.getElementById('sidebarPrimaryAddLabel').textContent = '링크 추가';
+        document.getElementById('sidebarPrimaryAddBtn').classList.add('hidden');
         document.getElementById('currentCountPill').textContent = (state.links || []).length;
         return;
       }
